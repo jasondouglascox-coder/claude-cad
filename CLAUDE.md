@@ -67,9 +67,10 @@
   with the eyes, muzzle, paws, ears and ribbon drawn as smooth curves, the banner's folds and tails sunk 2 and 4
   layers below it; QR + URL on the back, 22 swaps. Its plate's
   3MF is committed (`out/plates/`); the rest of `out/` stays ignored.
-- `examples/rock-tumbler/`: a replacement PLA barrel for a small rotary rock tumbler (package `rock_tumbler`): Ø85 ×
-  100 cup sized to rest on the rubber drive wheel, a flush screw cap on a rubber gasket, 5 mm axle pins pushed into
-  sockets for the cradle's 6 mm slots; printed solid.
+- `examples/rock-tumbler/`: a replacement green PLA barrel for a small rotary rock tumbler (package `rock_tumbler`):
+  a 70 ml chamber for a handful of stones; the cap carries the Ø85 tread that rests on the rubber drive wheel, the cup
+  screws in on a rubber gasket and reaches the far slot on a hollow foot; 5 mm axle pins in sockets for the cradle's
+  6 mm slots; printed solid.
 
 ## Commands
 

@@ -1,5 +1,5 @@
-"""The barrel assembled in its frame (axis Z, the cup's closed end at Z = 0, the cap's face at Z = length), and the
-cradle modelled round it: the two ends with their pivot slots and the rubber drive wheel, down being -Y. The barrel
+"""The barrel assembled in its frame (axis Z, the cap's face at Z = 0 over the wheel, the cup's foot at Z = length),
+and the cradle modelled round it: the two ends with their pivot slots and the rubber drive wheel, down being -Y. The barrel
 rests on the wheel; the slots only keep it in place."""
 from build123d import Align, Box, Cylinder, Part, Pos, Rot
 
@@ -11,8 +11,8 @@ UP = (Align.CENTER, Align.CENTER, Align.MIN)
 
 def placed_parts(p: Params = P) -> list[tuple[str, Part]]:
     flip = Rot(180, 0, 0)  # (x, y, z) -> (x, -y, -z)
-    return [("cup", cup_centered(p)),
-            ("cap", Pos(0, 0, p.length) * flip * cap_centered(p)),
+    return [("cap", cap_centered(p)),
+            ("cup", Pos(0, 0, p.length) * flip * cup_centered(p)),
             ("pin_right", Pos(0, 0, -p.pin_out) * pin_axial(p)),
             ("pin_left", Pos(0, 0, p.length + p.pin_out) * flip * pin_axial(p))]
 

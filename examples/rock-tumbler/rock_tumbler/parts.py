@@ -1,5 +1,5 @@
-"""Parts in PRINT orientation. The cup and cap are built on the barrel's axis (Z), closed end down; on_bed moves any
-part onto the middle of the bed. The pin lies along X on its flat."""
+"""Parts in PRINT orientation. The cup (foot down) and cap (face down) are built on the barrel's axis (Z); on_bed
+moves any part onto the middle of the bed. The pin lies along X on its flat."""
 import math
 
 from build123d import Align, Box, Cone, Cylinder, GeomType, Part, Pos, Rot, chamfer
@@ -55,16 +55,43 @@ def socket(p: Params) -> Part:
     return Cylinder(r, p.socket_depth, align=UP) + Pos(0, 0, p.socket_depth) * Cone(r, t, r - t, align=UP)
 
 
+def radial_box(angle: float, r0: float, r1: float, w: float, h: float) -> Part:
+    """A box from radius r0 to r1 along `angle` degrees, w wide, from Z = 0 up h."""
+    return Rot(0, 0, angle) * Pos(r0, 0, 0) * Box(r1 - r0, w, h, align=(Align.MIN, Align.CENTER, Align.MIN))
+
+
+def chamber(p: Params = P) -> Part:
+    """The cup's inside, in its print frame: the cylinder up from the floor, a 45-degree step in to the neck (so
+    nothing overhangs), and the neck's bore."""
+    c = Pos(0, 0, p.floor_z) * Cylinder(p.inner_r, p.shoulder_z - p.step - p.floor_z, align=UP)
+    c += Pos(0, 0, p.shoulder_z - p.step) * Cone(p.inner_r, p.neck_in, p.step, align=UP)
+    c += Pos(0, 0, p.shoulder_z - 1) * Cylinder(p.neck_in, p.neck_top - p.shoulder_z + 1, align=UP)
+    return Part(c.solids())
+
+
+def foot_hollow(p: Params) -> Part:
+    """Inside the foot, open to the bed: up the wall, then a 45-degree ceiling in to the pin socket's boss under the
+    chamber's floor; less the boss and the ribs tying it to the wall."""
+    r, b = p.foot_d / 2 - p.foot_wall, p.boss_d / 2
+    top = p.floor_z - p.end_t
+    h = Cylinder(r, top - (r - b), align=UP) + Pos(0, 0, top - (r - b)) * Cone(r, b, r - b, align=UP)
+    h -= Cylinder(b, top, align=UP)
+    for k in range(p.foot_ribs):
+        h -= radial_box(45 + 360 * k / p.foot_ribs, b - 0.5, r + 0.5, p.rib_w, top)
+    return h
+
+
 def cup_centered(p: Params = P) -> Part:
-    """Closed end down at Z = 0: the barrel up to the shoulder, then the threaded neck. Inside, a 45-degree cone
-    steps the bore in to the neck's, so nothing overhangs."""
-    dr = p.inner_r - p.neck_in
-    part = Cylinder(p.radius, p.shoulder_z, align=UP) + Cylinder(p.bolt_root, p.neck_top, align=UP)
-    cavity = Pos(0, 0, p.end_t) * Cylinder(p.inner_r, p.shoulder_z - dr - p.end_t, align=UP)
-    cavity += Pos(0, 0, p.shoulder_z - dr) * Cone(p.inner_r, p.neck_in, dr, align=UP)
-    cavity += Pos(0, 0, p.end_t) * Cylinder(p.neck_in, p.neck_top, align=UP)
-    part -= cavity
-    part += Cylinder(p.boss_d / 2, boss_h(p), align=UP)
+    """Foot on the bed: the hollow foot, a 45-degree cone out to the chamber, the chamber with its floor, then the
+    threaded neck at the top."""
+    fr = p.foot_d / 2
+    part = Cylinder(fr, p.foot_top, align=UP)
+    part += Pos(0, 0, p.foot_top) * Cone(fr, p.body_r, p.body_r - fr, align=UP)
+    base = p.floor_z - p.end_t
+    part += Pos(0, 0, base) * Cylinder(p.body_r, p.shoulder_z - base, align=UP)
+    part += Pos(0, 0, p.shoulder_z - 1) * Cylinder(p.bolt_root, p.neck_top - p.shoulder_z + 1, align=UP)
+    part -= chamber(p)
+    part -= foot_hollow(p)
     part -= socket(p)
     part += thread(p.bolt_root, p.thread_depth, p.pitch, p.neck_top - sunk(p) - bolt_z0(p), p.thread_crest,
                    z0=bolt_z0(p), flank=p.thread_flank)
@@ -74,13 +101,17 @@ def cup_centered(p: Params = P) -> Part:
 
 
 def cap_centered(p: Params = P) -> Part:
-    """Outer face down at Z = 0: the face, the skirt with the nut ridge inside, the pin socket's boss."""
-    part = Cylinder(p.radius, p.cap_len, align=UP) - Pos(0, 0, p.end_t) * Cylinder(p.nut_root, p.cap_len, align=UP)
+    """Face down: the face closing the chamber, the skirt with the nut ridge inside, the pin socket's boss, and the
+    tread the wheel runs on, carried on ribs."""
+    part = Cylinder(p.body_r, p.cap_len, align=UP) - Pos(0, 0, p.end_t) * Cylinder(p.nut_root, p.cap_len, align=UP)
     part += Cylinder(p.boss_d / 2, boss_h(p), align=UP)
     part -= socket(p)
     z0 = nut_z0(p)
     part += thread(p.nut_root, p.thread_depth, p.pitch, p.cap_len - sunk(p) - z0, p.thread_crest, inward=True, z0=z0,
                    flank=p.thread_flank)
+    part += Cylinder(p.radius, p.tread_len, align=UP) - Cylinder(p.radius - p.tread_t, p.tread_len, align=UP)
+    for k in range(p.ribs):
+        part += radial_box(30 + 360 * k / p.ribs, p.body_r - 0.3, p.radius - p.tread_t + 0.3, p.rib_w, p.cap_len)
     part = Part(part.solids())
     part.label = "cap"
     return part

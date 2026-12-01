@@ -1,12 +1,17 @@
 """Every dimension in one place (mm). A design change is a one-line edit here; tests derive from these.
 
-A replacement barrel for a small rotary rock tumbler: a closed cylinder whose axle pins drop into the slots at the
-tops of the cradle's two ends, resting on the rubber drive wheel near the right end, which turns it by friction.
-Three kinds of part: the cup (closed right end, threaded neck at the left), the cap that screws over the neck onto a
-gasket, flush with the cup's outside, and two axle pins pushed into sockets on the ends.
+A replacement barrel for a small rotary rock tumbler: its axle pins drop into the slots at the tops of the
+cradle's two ends, and it rests on the rubber drive wheel near the right end, which turns it by friction. Sized
+for a small batch (a handful of garnets): a ~70 ml chamber, so the stones fill it two thirds.
 
-Assembly frame: the barrel's axis is Z, the cup's closed end at Z = 0, the cap's outer face at Z = length. Print
-frame: the cup and cap stand on their closed ends, the pins lie flat."""
+Two printed bodies and two pins. The cap is the wheel end: a Ø85 tread ring on ribs round a threaded skirt, and
+its face closes the chamber. The cup is the chamber, its neck screwing into the cap, closed at the far end and
+carried on a hollow foot out to the left slot. Each end has a socket for an axle pin, printed lying down.
+
+Assembly frame: the axis is Z, the cap's face (the right end) at Z = 0, the cup's foot at Z = length. Print frame:
+the cap on its face, the cup on its foot, the pins on a flat. The cup's print frame is the assembly flipped: its
+z_cup = length - Z."""
+import math
 from dataclasses import dataclass
 
 from cadkit import Printer
@@ -21,46 +26,64 @@ class Params:
     wheel_reach: float = 13.0  # the drive wheel sticks out this far from the right end's inside face
     wheel_d: float = 12.0  # the rubber wheel (estimated off the photo; only the clash model uses it)
     # barrel
-    length: float = 100.0  # end to end, cap on (user: make the inside 100)
+    length: float = 100.0  # end to end (user: make the inside 100)
     pin_d: float = 5.0  # axle pins (user: make it 5 in the 6 mm slot)
     lift: float = 1.0  # the pins ride this far above the slot bottoms, so the barrel's weight sits on the wheel
-    wall: float = 3.0  # round the barrel: thick enough to stay watertight in PLA
-    end_t: float = 3.0  # the closed end and the cap's face
-    # thread: the cup's neck is the bolt, the cap the nut
-    cap_wall: float = 2.4  # the cap's outside, over the nut ridge
+    tread_len: float = 20.0  # the Ø85 ring the wheel runs on, from the right end
+    tread_t: float = 3.0
+    ribs: int = 6  # carry the tread off the cap's skirt
+    rib_w: float = 2.4
+    # chamber (user 2026-12-01: only a handful of garnets, so a small chamber, not filler)
+    chamber_ml: float = 70.0  # inside the cup and cap when screwed together; fill it two thirds
+    chamber_d: float = 50.0  # inside
+    wall: float = 3.0  # round the chamber: thick enough to stay watertight in PLA
+    end_t: float = 3.0  # the cap's face and the chamber's floor
+    foot_d: float = 40.0  # the cup's hollow foot, its print base: wide enough to stand 96 mm tall on the bed
+    foot_wall: float = 3.0
+    foot_ribs: int = 4  # tie the pin socket's boss to the foot's wall
+    # thread: the cup's neck is the bolt, the cap's skirt the nut
+    cap_wall: float = 2.4  # the skirt's outside, over the nut ridge
     neck_wall: float = 2.4
     pitch: float = 4.0
     thread_depth: float = 1.2
     thread_crest: float = 0.5
     thread_clear: float = 0.3  # radial
     thread_flank: float = 40.0  # degrees off the axis: prints upright inside and out
-    thread_len: float = 14.0  # the cap's skirt, inside its face
-    gasket_t: float = 1.0  # neck top to the cap's inside face: room for the gasket (inner tube, sheet rubber)
+    thread_len: float = 14.0  # the skirt, past the cap's face
     min_turns: float = 2.5  # engaged, screwed home
-    shoulder_gap: float = 0.6  # the cap's rim stops short of the cup's shoulder, so the gasket takes the squeeze
+    gasket_t: float = 1.0  # neck top to the cap's face: room for the gasket (inner tube, sheet rubber)
+    shoulder_gap: float = 0.6  # the skirt stops short of the cup's shoulder, so the gasket takes the squeeze
     # axle pin sockets
     socket_depth: float = 8.0
     socket_clear: float = 0.1  # diametral: a push fit, a drop of superglue
-    boss_d: float = 12.0  # round each socket, inside the barrel
+    boss_d: float = 12.0  # round each socket
     socket_roof: float = 2.0  # boss above the socket's cone tip
     pin_flat: float = 0.4  # the pin prints lying down on a flat this deep
     pin_chamfer: float = 0.5
     spare_pins: int = 2
-    filament: int = 3  # AMS slot: whatever PLA is spare (black)
+    brim: float = 5.0  # round the cup's foot: it stands tall on a bed that slings
+    # AMS: green PLA (user 2026-12-01)
+    filaments: tuple = (("PLA", "#4E8A2E"), ("PLA", "#F5C518"), ("PLA", "#1A1A1A"), ("PLA", "#6B4226"))
+    filament: int = 1
     printer: Printer = Printer()
 
     def __post_init__(self):
         """Heights land on the printer's layers (yours, from cadkit.settings), so every top prints whole."""
-        for name in ("length", "end_t", "thread_len", "gasket_t", "shoulder_gap", "socket_depth"):
+        for name in ("length", "end_t", "thread_len", "gasket_t", "shoulder_gap", "socket_depth", "tread_len"):
             object.__setattr__(self, name, self.printer.snap(getattr(self, name)))
         if self.pin_d >= self.slot_w:
             raise ValueError(f"pin_d {self.pin_d} must be under slot_w {self.slot_w}")
         if self.pin_out <= 0:
             raise ValueError(f"length {self.length} leaves no pin outside the barrel (tip_to_tip {self.tip_to_tip})")
+        if self.tread_len <= self.wheel_reach:
+            raise ValueError(f"tread_len {self.tread_len} must cover the wheel's {self.wheel_reach}")
+        if self.floor_z < self.foot_top + self.end_t:
+            raise ValueError(f"chamber_ml {self.chamber_ml} too big for length {self.length}: the floor at "
+                             f"{self.floor_z:.1f} runs into the foot")
 
     @property
     def barrel_d(self) -> float:
-        """Resting on the wheel with the pins lift above the slot bottoms."""
+        """The tread, resting on the wheel with the pins lift above the slot bottoms."""
         return 2 * (self.wheel_drop + self.pin_d / 2 + self.lift)
 
     @property
@@ -69,12 +92,16 @@ class Params:
 
     @property
     def inner_r(self) -> float:
-        return self.radius - self.wall
+        return self.chamber_d / 2
+
+    @property
+    def body_r(self) -> float:
+        """Outside of the chamber, and of the cap's skirt."""
+        return self.inner_r + self.wall
 
     @property
     def nut_root(self) -> float:
-        """The cap's inside, where its ridge stands."""
-        return self.radius - self.cap_wall
+        return self.body_r - self.cap_wall
 
     @property
     def bolt_root(self) -> float:
@@ -89,14 +116,35 @@ class Params:
     def cap_len(self) -> float:
         return self.end_t + self.thread_len
 
-    @property
-    def shoulder_z(self) -> float:
-        """The cup's outside steps in to the neck here (assembly frame)."""
-        return self.length - self.cap_len - self.shoulder_gap
-
+    # the cup, in its print frame (foot on the bed, neck up)
     @property
     def neck_top(self) -> float:
         return self.length - self.end_t - self.gasket_t
+
+    @property
+    def shoulder_z(self) -> float:
+        """The cup's outside steps in to the neck here."""
+        return self.length - self.cap_len - self.shoulder_gap
+
+    @property
+    def step(self) -> float:
+        """The chamber's inside steps in to the neck over a 45-degree cone this tall, ending at the shoulder."""
+        return self.inner_r - self.neck_in
+
+    @property
+    def floor_z(self) -> float:
+        """The chamber's floor, set by chamber_ml: the chamber is the cylinder from here, the 45-degree step, the
+        neck's bore and the gasket's gap under the cap's face."""
+        r, n = self.inner_r, self.neck_in
+        step = math.pi * self.step * (r * r + r * n + n * n) / 3
+        top = math.pi * n * n * (self.length - self.end_t - self.shoulder_z)
+        cyl = self.chamber_ml * 1000 - step - top
+        return self.printer.snap(self.shoulder_z - self.step - cyl / (math.pi * r * r))
+
+    @property
+    def foot_top(self) -> float:
+        """The foot's straight wall ends here; a 45-degree cone takes the outside out to the chamber's."""
+        return self.floor_z - self.end_t - (self.body_r - self.foot_d / 2)
 
     @property
     def pin_out(self) -> float:
@@ -112,9 +160,9 @@ class Params:
         return self.pin_d + self.socket_clear
 
     @property
-    def gasket_od(self) -> float:
-        """Cut the gasket to this outside and neck_in * 2 inside: it covers the neck's rim."""
-        return 2 * self.bolt_root
+    def gasket(self) -> tuple[float, float]:
+        """Cut the gasket to this inside and outside diameter: it covers the neck's rim."""
+        return 2 * self.neck_in, 2 * self.bolt_root
 
 
 P = Params()

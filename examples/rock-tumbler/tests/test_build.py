@@ -1,3 +1,4 @@
+import json
 import zipfile
 
 import pytest
@@ -28,6 +29,8 @@ def test_every_object_prints_solid(tmp_path):
     model = zipfile.ZipFile(tmp_path / "plates" / "tumbler_1.3mf").read("Metadata/model_settings.config").decode()
     for k, v in build.SLICER.items():
         assert model.count(f'key="{k}" value="{v}"') >= len(NAMES), k
+    conf = json.loads(zipfile.ZipFile(tmp_path / "plates" / "tumbler_1.3mf").read("Metadata/project_settings.config"))
+    assert conf["filament_colour"][P.filament - 1].upper() == P.filaments[P.filament - 1][1]  # green
 
 
 @pytest.mark.slow
