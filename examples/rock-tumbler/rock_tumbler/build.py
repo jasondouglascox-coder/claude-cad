@@ -17,7 +17,8 @@ from rock_tumbler.parts import cap_centered, cup_centered, pin
 
 # solid all through: sparse infill wicks water out through the walls; four walls round every surface besides. A
 # brim holds the cup's Ø40 foot down while it stands 96 mm tall on a bed that slings
-SLICER = {"sparse_infill_density": "100%", "wall_loops": "4", "brim_type": "outer_only", "brim_width": str(P.brim)}
+SLICER = {"sparse_infill_density": "100%", "wall_loops": "4", "brim_type": "no_brim"}
+CUP = {"brim_type": "outer_only", "brim_width": str(P.brim)}  # the cup alone: a brim on the pins or tread is flash
 GREEN, LIGHT, PIN, CRADLE = Color(0.31, 0.54, 0.18), Color(0.45, 0.68, 0.3), Color(0.9, 0.9, 0.9), \
     Color(0.25, 0.25, 0.25)
 
@@ -40,7 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     for name, part in (("cup", cup_centered(P)), ("cap", cap_centered(P)), ("pin", pin(P))):
         export_step(part, out / "step" / f"{name}.step")
     settings = bambu3mf.write_settings(out / "bambu_project_settings.config", list(P.filaments))
-    write_plates(plates(), out / "plates", out / "plates.csv", lambda name: P.filament, settings=settings)
+    write_plates(plates(), out / "plates", out / "plates.csv", lambda name: P.filament, settings=settings,
+                 object_settings=lambda name: CUP if name == "cup" else {})
 
     level = Rot(0, 90, 0)  # the barrel's axis along X, as it sits in the cradle; down is -Y -> turn to -Z
     turn = Rot(90, 0, 0) * level

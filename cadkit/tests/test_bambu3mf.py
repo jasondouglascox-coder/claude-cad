@@ -318,6 +318,21 @@ def test_plate_settings_go_on_every_object_on_it(tmp_path, two_color):
     assert "outer_wall_speed" not in zipfile.ZipFile(tmp_path / "deck.3mf").read("Metadata/model_settings.config").decode()
 
 
+def test_object_settings_go_on_that_object_only(tmp_path):
+    """object_settings(object name) -> slicer settings for that object, over the plate's: settings Bambu only takes
+    per object (a brim round one tall part, none round the small ones beside it)."""
+    brim = lambda name: {"brim_type": "outer_only", "brim_width": "5"} if name == "tower" else {}
+    kit = [Plate("mix", 1, [("tower", box(0, 0, 0, 20, 20, 60)), ("pin", box(40, 0, 0, 20, 5, 4))],
+                 settings={"brim_type": "no_brim", "wall_loops": "4"})]
+    write_plates(kit, tmp_path, tmp_path / "p.csv", filament, colors=4, object_settings=brim)
+    import xml.etree.ElementTree as ET
+    objs = {bambu3mf._meta(o)["name"]: bambu3mf._meta(o) for o in
+            ET.fromstring(zipfile.ZipFile(tmp_path / "mix.3mf").read("Metadata/model_settings.config")).iter("object")}
+    assert objs["tower"]["brim_type"] == "outer_only" and objs["tower"]["brim_width"] == "5"
+    assert objs["pin"]["brim_type"] == "no_brim" and "brim_width" not in objs["pin"]
+    assert objs["tower"]["wall_loops"] == objs["pin"]["wall_loops"] == "4"
+
+
 def _part_meta(path):
     """{(object name, part name): that part's own settings}, from Metadata/model_settings.config."""
     import xml.etree.ElementTree as ET

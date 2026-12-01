@@ -3,7 +3,7 @@ import zipfile
 
 import pytest
 
-from cadkit import slicers
+from cadkit import bambu, gcode, slicers
 from cadkit.settings import settings
 from rock_tumbler import build
 from rock_tumbler.params import P
@@ -28,7 +28,9 @@ def test_every_object_prints_solid(tmp_path):
     build.main(["--out", str(tmp_path)])
     model = zipfile.ZipFile(tmp_path / "plates" / "tumbler_1.3mf").read("Metadata/model_settings.config").decode()
     for k, v in build.SLICER.items():
-        assert model.count(f'key="{k}" value="{v}"') >= len(NAMES), k
+        if k not in build.CUP:
+            assert model.count(f'key="{k}" value="{v}"') >= len(NAMES), k
+    assert model.count('key="brim_type" value="outer_only"') == 1  # the cup's alone
     conf = json.loads(zipfile.ZipFile(tmp_path / "plates" / "tumbler_1.3mf").read("Metadata/project_settings.config"))
     assert conf["filament_colour"][P.filament - 1].upper() == P.filaments[P.filament - 1][1]  # green
 
@@ -43,3 +45,7 @@ def test_slicer_prints_it_all_solid_in_one_color(tmp_path):
     print(f"slicer: {sum(report['grams'].values()):.1f} g")
     solid = sum(part.volume for _, part in build.plate_items()) / 1000 * PLA_DENSITY
     assert sum(report["grams"].values()) >= 0.95 * solid  # solid all through: water can't wick through
+    brim = [m for m in gcode.extrusions(bambu.plate_gcode(tmp_path / "s.3mf")) if m[5] == "Brim"]
+    cup = next(s for n, s in build.plates()[0].items if n == "cup").bounding_box()
+    assert brim and all(cup.min.X - P.brim - 1 < (m[0] + m[2]) / 2 < cup.max.X + P.brim + 1 and
+                        cup.min.Y - P.brim - 1 < (m[1] + m[3]) / 2 < cup.max.Y + P.brim + 1 for m in brim)

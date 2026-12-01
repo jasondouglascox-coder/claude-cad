@@ -52,7 +52,8 @@ def _overlaps(s: Shape, rect: tuple) -> bool:
 def write_plates(plates: list[Plate], folder: Path, csv_path: Path, filament_for: Callable[[str], int],
                  preview_dir: Path | None = None, settings: Path | None = None, slicer=None,
                  colors: int | None = None, color_changes: int | None = None, combined: str | None = None,
-                 part_settings: Callable[[str], dict] | None = None) -> None:
+                 part_settings: Callable[[str], dict] | None = None,
+                 object_settings: Callable[[str], dict] | None = None) -> None:
     """Each plate as STEP (painted) + the slicer's project file + an optional SVG, and csv_path listing what to print
     and how many. slicer: default the one in your settings (cadkit.slicers.active()). settings: the slicer's project
     settings (for Bambu, bambu3mf.write_settings for your filaments); default its template.
@@ -69,6 +70,9 @@ def write_plates(plates: list[Plate], folder: Path, csv_path: Path, filament_for
 
     Plate.settings: slicer settings (name -> value) for every object on that plate only, e.g. slower speeds for thin
     parts; the slicer's project settings still hold for the rest (Bambu: per-object overrides).
+
+    object_settings(object name) -> slicer settings (name -> value) for that object, over the plate's: for settings
+    the slicer only takes per object, e.g. a brim round one tall part and none round the small ones beside it.
 
     part_settings(body label) -> slicer settings (name -> value) for that body alone, on every plate, e.g. a gray
     detail printed slowly on top of a brown part that keeps the project's speeds (Bambu: per-part overrides).
@@ -118,8 +122,8 @@ def write_plates(plates: list[Plate], folder: Path, csv_path: Path, filament_for
             if obj is None:
                 raise ValueError(f"plate {pl.name}: a support blocker for {name!r}, which isn't on the plate")
             obj.append((f"{name} blocker", volume, bambu3mf.BLOCKER))
-        if pl.settings or part_settings:
-            objects = [(n, parts, dict(pl.settings),
+        if pl.settings or part_settings or object_settings:
+            objects = [(n, parts, dict(pl.settings) | (object_settings(n) if object_settings else {}),
                         {b: own for b, _, _ in parts if part_settings and (own := part_settings(b))})
                        for n, parts in objects]
         tower = slicer.tower_keepout(settings, pad=0.0) if swaps else None  # the tower itself, not the packer's pad
