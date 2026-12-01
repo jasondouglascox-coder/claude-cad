@@ -14,3 +14,6 @@ The tumbler's cradle, by the user (2026-12-01), from the photo of the empty base
 After the first print (user, 2026-12-01): the barrel (98 mm, pins 12 mm out each end) came out too short for the real
 cradle, so the pins are now 20 and 25 mm long (12 and 17 out). The 5 mm pins were too tight in the barrel's
 printed 5.3 mm sockets.
+
+With the pins in, the tread sat ~2 mm short of the rubber wheel (user), so the wheel is lower than 39 mm under the
+slots, or the slots deeper: the tread ring makes it up.

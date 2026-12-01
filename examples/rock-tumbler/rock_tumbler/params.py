@@ -65,6 +65,11 @@ class Params:
     #                             sockets (user); the barrel keeps its sockets, so only the pins reprint
     pin_lens: tuple = (20.0, 25.0)  # each pin end to end, the right (wheel) end's then the left's (user: the barrel
     #                                 came out short in the cradle, so one pin longer); a spare of each
+    # tread ring (user: the barrel came out ~2 mm short of the wheel): a sleeve over the tread, three lines thick
+    ring_wall: float = 1.25  # three of Bambu's ~0.42 mm walls
+    ring_fits: tuple = (0.2, 0.4, 0.6)  # diametral, over the Ø85 tread: holes print small; keep the tightest that goes
+    ring_notch: float = 0.6  # 1, 2, 3 notches this deep at the top tell the fits apart
+    ring_chamfer: float = 0.4  # a lead-in inside each end (and room for the tread's elephant foot)
     brim: float = 5.0  # round the cup's foot: it stands tall on a bed that slings
     # AMS: green PLA (user 2026-12-01)
     filaments: tuple = (("PLA", "#4E8A2E"), ("PLA", "#F5C518"), ("PLA", "#1A1A1A"), ("PLA", "#6B4226"))

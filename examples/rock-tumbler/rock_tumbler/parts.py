@@ -138,6 +138,19 @@ def pin(p: Params = P, length: float | None = None) -> Part:
     return part
 
 
+def ring(p: Params = P, k: int = 0) -> Part:
+    """The tread ring, standing on an end: bored ring_fits[k] over the tread, as long, k + 1 notches at the top."""
+    r = p.radius + p.ring_fits[k] / 2
+    c = Cylinder(r + p.ring_wall, p.tread_len, align=UP) - Cylinder(r, p.tread_len, align=UP)
+    c = chamfer(c.edges().filter_by(GeomType.CIRCLE).filter_by(lambda e: e.radius < r + 0.01), p.ring_chamfer)
+    for j in range(k + 1):
+        c -= Pos(0, 0, p.tread_len - p.ring_notch) * radial_box(360 * j / (k + 1), r - 1, r + p.ring_wall + 1, 2.0,
+                                                                  p.ring_notch + 1)
+    part = Part(c.solids())
+    part.label = f"ring_{k + 1}"
+    return part
+
+
 def on_bed(part: Part, p: Params = P) -> Part:
     """Centered on the bed, standing on Z = 0."""
     bb = part.bounding_box()

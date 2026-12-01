@@ -24,6 +24,19 @@ def test_build_writes_one_plate_steps_and_renders(tmp_path):
     assert all(set(parts.values()) == {settings().filament(P.filament)} for parts in got.values())
     pins = {n for n, _, _ in s.read_filaments(tmp_path / "plates" / f"pins{s.project_suffix}")}
     assert pins == PINS  # the pins alone, for a barrel already printed
+    rings = {n for n, _, _ in s.read_filaments(tmp_path / "plates" / f"ring{s.project_suffix}")}
+    assert rings == {f"ring_{k + 1}" for k in range(len(P.ring_fits))}
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not slicers.active().available(), reason="no slicer installed (settings: slicer)")
+def test_ring_prints_three_walls_and_nothing_else(tmp_path):
+    build.main(["--out", str(tmp_path)])
+    s = slicers.active()
+    report = s.slice_report(tmp_path / "plates" / f"ring{s.project_suffix}", tmp_path / "r.3mf")
+    print(f"slicer: {sum(report['grams'].values()):.1f} g")
+    kinds = {m[5] for m in gcode.extrusions(bambu.plate_gcode(tmp_path / "r.3mf"))}
+    assert "Brim" not in kinds and not kinds & {"Sparse infill", "Internal solid infill", "Gap infill"}, kinds
 
 
 @pytest.mark.skipif(slicers.active().project_suffix != ".3mf", reason="Bambu project files only")

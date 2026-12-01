@@ -13,11 +13,12 @@ from cadkit.plates import Plate, pack
 from cadkit.render import render
 from rock_tumbler.assembly import cradle, placed_parts
 from rock_tumbler.params import P
-from rock_tumbler.parts import cap_centered, cup_centered, pin
+from rock_tumbler.parts import cap_centered, cup_centered, pin, ring
 
 # solid all through: sparse infill wicks water out through the walls; four walls round every surface besides. A
 # brim holds the cup's Ø40 foot down while it stands 96 mm tall on a bed that slings
 SLICER = {"sparse_infill_density": "100%", "wall_loops": "4", "brim_type": "no_brim"}
+RING = SLICER | {"wall_loops": "3", "wall_generator": "arachne"}  # the tread ring: three lines, all wall
 CUP = {"brim_type": "outer_only", "brim_width": str(P.brim)}  # the cup alone: a brim on the pins or tread is flash
 GREEN, LIGHT, PIN, CRADLE = Color(0.31, 0.54, 0.18), Color(0.45, 0.68, 0.3), Color(0.9, 0.9, 0.9), \
     Color(0.25, 0.25, 0.25)
@@ -36,7 +37,9 @@ def plates() -> list[Plate]:
     """The whole barrel, and the pins alone (for a barrel already printed)."""
     beds = pack(plate_items(), P.printer)
     whole = [Plate(f"tumbler_{n + 1}", 1, items, settings=SLICER) for n, items in enumerate(beds)]
-    return whole + [Plate("pins", 1, items, settings=SLICER) for items in pack(pin_items(), P.printer)]
+    pins = [Plate("pins", 1, items, settings=SLICER) for items in pack(pin_items(), P.printer)]
+    rings = [(f"ring_{k + 1}", ring(P, k)) for k in range(len(P.ring_fits))]
+    return whole + pins + [Plate("ring", 1, items, settings=RING) for items in pack(rings, P.printer)]
 
 
 def main(argv: list[str] | None = None) -> int:
