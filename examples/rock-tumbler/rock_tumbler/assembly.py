@@ -13,8 +13,8 @@ def placed_parts(p: Params = P) -> list[tuple[str, Part]]:
     flip = Rot(180, 0, 0)  # (x, y, z) -> (x, -y, -z)
     return [("cap", cap_centered(p)),
             ("cup", Pos(0, 0, p.length) * flip * cup_centered(p)),
-            ("pin_right", Pos(0, 0, -p.pin_out) * pin_axial(p)),
-            ("pin_left", Pos(0, 0, p.length + p.pin_out) * flip * pin_axial(p))]
+            ("pin_right", Pos(0, 0, -p.pin_outs[0]) * pin_axial(p, p.pin_lens[0])),
+            ("pin_left", Pos(0, 0, p.length + p.pin_outs[1]) * flip * pin_axial(p, p.pin_lens[1]))]
 
 
 def cradle(p: Params = P) -> list[tuple[str, Part]]:

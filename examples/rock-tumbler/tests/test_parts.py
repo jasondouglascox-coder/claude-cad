@@ -37,9 +37,9 @@ def up(part, x=0.0, y=0.0):
     return sorted((b.min.Z, b.max.Z) for b in (s.bounding_box() for s in (part & probe).solids()))
 
 
-@pytest.mark.parametrize("name", ["cup", "cap", "pin"])
+@pytest.mark.parametrize("name", ["cup", "cap", "pin_short", "pin_long"])
 def test_prints_flat_watertight_on_layers(name, cup, cap):
-    part = {"cup": cup, "cap": cap, "pin": pin(P)}[name]
+    part = {"cup": cup, "cap": cap, "pin_short": pin(P, min(P.pin_lens)), "pin_long": pin(P, max(P.pin_lens))}[name]
     assert printable_problems(on_bed(part, P), P.printer) == []
     assert open_edges(part) == 0
     assert off_layer_z(part, P.printer) == []
@@ -105,18 +105,33 @@ def test_barrel_leaves_end_float_inside_the_cradle():
     assert P.length == pytest.approx(P.inside - 2 * P.end_float)
 
 
-def test_pins_reach_the_pivot_tips():
+def test_pins_reach_the_pivot_tips_and_the_long_one_past():
+    """The barrel came out short in the real cradle (user): the long pin makes up for it on its end."""
     parts = dict(placed_parts(P))
     lo = parts["pin_right"].bounding_box().min.Z
     hi = parts["pin_left"].bounding_box().max.Z
-    assert hi - lo == pytest.approx(P.tip_to_tip, abs=0.02)
+    assert -lo == pytest.approx(P.pin_lens[0] - P.socket_depth) and -lo >= P.reach
+    assert hi - P.length == pytest.approx(P.pin_lens[1] - P.socket_depth) and hi - P.length >= P.reach
+    assert hi - lo == pytest.approx(P.length + sum(P.pin_lens) - 2 * P.socket_depth, abs=0.02)
 
 
-def test_pin_is_round_less_a_flat():
-    bb = pin(P).bounding_box()
-    assert bb.max.X - bb.min.X == pytest.approx(P.pin_len, abs=0.01)
-    assert bb.max.Y - bb.min.Y == pytest.approx(P.pin_d, abs=0.01)
-    assert bb.max.Z - bb.min.Z == pytest.approx(P.pin_d - P.pin_flat, abs=0.01)
+@pytest.mark.parametrize("length", P.pin_lens)
+def test_pin_is_round_less_a_flat_and_thinner_than_the_socket(length):
+    bb = pin(P, length).bounding_box()
+    assert bb.max.X - bb.min.X == pytest.approx(length, abs=0.01)
+    assert bb.max.Y - bb.min.Y == pytest.approx(P.pin_print_d, abs=0.01)
+    assert bb.max.Z - bb.min.Z == pytest.approx(P.pin_print_d - P.pin_flat, abs=0.01)
+
+
+def test_pins_slide_into_the_printed_sockets_with_room_for_glue(cup, cap):
+    """The first pins (pin_d, 0.3 under the socket) were too tight in the printed ends (user): the pins now print
+    pin_undersize thinner, the barrel's sockets and size unchanged, so only the pins reprint."""
+    for part in (cup, cap):
+        pieces = across(part, P.socket_depth / 2)
+        b0, b1 = max(b for a, b in pieces if b < 0), min(a for a, b in pieces if a > 0)  # the hole round the axis
+        assert b1 - b0 == pytest.approx(P.pin_d + P.socket_clear, abs=0.02)  # the printed barrel's socket
+        assert (b1 - b0) - P.pin_print_d >= 0.6
+    assert P.slot_w - P.pin_print_d > 1
 
 
 def test_nothing_clashes_in_the_cradle():

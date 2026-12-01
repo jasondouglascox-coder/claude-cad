@@ -28,7 +28,7 @@ class Params:
     wheel_d: float = 12.0  # the rubber wheel (estimated off the photo; only the clash model uses it)
     # barrel
     end_float: float = 1.0  # each end, between the barrel and the cradle (review: none bound it)
-    pin_d: float = 5.0  # axle pins (user: make it 5 in the 6 mm slot)
+    pin_d: float = 5.0  # axle pins as designed (user: make it 5 in the 6 mm slot): sets the sockets and the tread
     lift: float = 1.0  # the pins ride this far above the slot bottoms, so the barrel's weight sits on the wheel
     tread_len: float = 22.0  # the Ø85 ring the wheel runs on, from the right end
     tread_t: float = 3.0
@@ -61,7 +61,10 @@ class Params:
     socket_roof: float = 2.0  # boss above the socket's cone tip
     pin_flat: float = 0.2  # the pin prints lying down on a flat this deep (the far pin bears on it)
     pin_chamfer: float = 0.5
-    spare_pins: int = 2
+    pin_undersize: float = 0.4  # the pins print this much under pin_d: at pin_d they were too tight in the printed
+    #                             sockets (user); the barrel keeps its sockets, so only the pins reprint
+    pin_lens: tuple = (20.0, 25.0)  # each pin end to end, the right (wheel) end's then the left's (user: the barrel
+    #                                 came out short in the cradle, so one pin longer); a spare of each
     brim: float = 5.0  # round the cup's foot: it stands tall on a bed that slings
     # AMS: green PLA (user 2026-12-01)
     filaments: tuple = (("PLA", "#4E8A2E"), ("PLA", "#F5C518"), ("PLA", "#1A1A1A"), ("PLA", "#6B4226"))
@@ -74,8 +77,11 @@ class Params:
             object.__setattr__(self, name, self.printer.snap(getattr(self, name)))
         if self.pin_d >= self.slot_w:
             raise ValueError(f"pin_d {self.pin_d} must be under slot_w {self.slot_w}")
-        if self.pin_out <= 0:
+        if self.reach <= 0:
             raise ValueError(f"length {self.length} leaves no pin outside the barrel (tip_to_tip {self.tip_to_tip})")
+        if min(self.pin_outs) < self.reach:
+            raise ValueError(f"pin_lens {self.pin_lens} with {self.socket_depth} in the sockets don't reach the "
+                             f"pivot tips {self.reach} past each end")
         if self.tread_len <= self.wheel_reach + self.end_float:
             raise ValueError(f"tread_len {self.tread_len} must cover the wheel's {self.wheel_reach} with the barrel "
                              f"shoved {self.end_float} either way")
@@ -159,13 +165,18 @@ class Params:
         return (self.tip_to_tip - self.inside) / 2
 
     @property
-    def pin_out(self) -> float:
-        """Each pin past the barrel's end, to the pivot's tip, centered."""
+    def reach(self) -> float:
+        """Each barrel end, centered, to its pivot's tip: how far a pin must stand out at least."""
         return (self.tip_to_tip - self.length) / 2
 
     @property
-    def pin_len(self) -> float:
-        return self.pin_out + self.socket_depth
+    def pin_outs(self) -> tuple[float, float]:
+        """The right and left pins past the barrel's ends."""
+        return tuple(n - self.socket_depth for n in self.pin_lens)
+
+    @property
+    def pin_print_d(self) -> float:
+        return self.pin_d - self.pin_undersize
 
     @property
     def socket_d(self) -> float:

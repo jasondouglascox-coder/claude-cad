@@ -117,20 +117,20 @@ def cap_centered(p: Params = P) -> Part:
     return part
 
 
-def pin_axial(p: Params = P) -> Part:
-    """The axle pin along Z from 0 to pin_len, ends chamfered, the flat on its -X side."""
-    c = Cylinder(p.pin_d / 2, p.pin_len, align=UP)
+def pin_axial(p: Params = P, length: float | None = None) -> Part:
+    """The axle pin (pin_print_d, under the sockets) along Z from 0 to length, ends chamfered, the flat on -X."""
+    length, d = length or p.pin_lens[0], p.pin_print_d
+    c = Cylinder(d / 2, length, align=UP)
     c = chamfer(c.edges().filter_by(GeomType.CIRCLE), p.pin_chamfer)
-    c &= Pos(-p.pin_d / 2 + p.pin_flat, 0, 0) * Box(p.pin_d, p.pin_d, p.pin_len, align=(Align.MIN, Align.CENTER,
-                                                                                         Align.MIN))
+    c &= Pos(-d / 2 + p.pin_flat, 0, 0) * Box(d, d, length, align=(Align.MIN, Align.CENTER, Align.MIN))
     part = Part(c.solids())
     part.label = "pin"
     return part
 
 
-def pin(p: Params = P) -> Part:
+def pin(p: Params = P, length: float | None = None) -> Part:
     """Lying along X on its flat, at the origin."""
-    part = Rot(0, 90, 0) * pin_axial(p)  # z -> x, the flat (-x) -> +z... turned over below
+    part = Rot(0, 90, 0) * pin_axial(p, length)  # z -> x, the flat (-x) -> +z... turned over below
     part = Rot(180, 0, 0) * part
     bb = part.bounding_box()
     part = Pos(-bb.min.X, -bb.min.Y, -bb.min.Z) * part

@@ -9,18 +9,21 @@ from rock_tumbler import build
 from rock_tumbler.params import P
 
 PLA_DENSITY = 1.24  # g/cm^3
-NAMES = {"cup", "cap"} | {f"pin_{k + 1}" for k in range(2 + P.spare_pins)}
+PINS = {f"pin_{n:g}{s}" for n in P.pin_lens for s in ("", "_spare")}
+NAMES = {"cup", "cap"} | PINS
 
 
 def test_build_writes_one_plate_steps_and_renders(tmp_path):
     assert build.main(["--out", str(tmp_path)]) == 0
     for f in ("render/iso.png", "render/section.png", "render/plate.png", "step/cup.step", "step/cap.step",
-              "step/pin.step", "plates.csv"):
+              "plates.csv") + tuple(f"step/pin_{n:g}.step" for n in P.pin_lens):
         assert (tmp_path / f).exists(), f
     s = slicers.active()
     got = {n: parts for n, _, parts in s.read_filaments(tmp_path / "plates" / f"tumbler_1{s.project_suffix}")}
     assert set(got) == NAMES
     assert all(set(parts.values()) == {settings().filament(P.filament)} for parts in got.values())
+    pins = {n for n, _, _ in s.read_filaments(tmp_path / "plates" / f"pins{s.project_suffix}")}
+    assert pins == PINS  # the pins alone, for a barrel already printed
 
 
 @pytest.mark.skipif(slicers.active().project_suffix != ".3mf", reason="Bambu project files only")

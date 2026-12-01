@@ -23,14 +23,20 @@ GREEN, LIGHT, PIN, CRADLE = Color(0.31, 0.54, 0.18), Color(0.45, 0.68, 0.3), Col
     Color(0.25, 0.25, 0.25)
 
 
+def pin_items() -> list[tuple[str, object]]:
+    """Each pin and a spare of it."""
+    return [(f"pin_{n:g}{s}", pin(P, n)) for n in P.pin_lens for s in ("", "_spare")]
+
+
 def plate_items() -> list[tuple[str, object]]:
-    pins = [(f"pin_{k + 1}", pin(P)) for k in range(2 + P.spare_pins)]
-    return [("cup", cup_centered(P)), ("cap", cap_centered(P))] + pins
+    return [("cup", cup_centered(P)), ("cap", cap_centered(P))] + pin_items()
 
 
 def plates() -> list[Plate]:
+    """The whole barrel, and the pins alone (for a barrel already printed)."""
     beds = pack(plate_items(), P.printer)
-    return [Plate(f"tumbler_{n + 1}", 1, items, settings=SLICER) for n, items in enumerate(beds)]
+    whole = [Plate(f"tumbler_{n + 1}", 1, items, settings=SLICER) for n, items in enumerate(beds)]
+    return whole + [Plate("pins", 1, items, settings=SLICER) for items in pack(pin_items(), P.printer)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,7 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="out")
     out = Path(ap.parse_args(argv).out)
     (out / "step").mkdir(parents=True, exist_ok=True)
-    for name, part in (("cup", cup_centered(P)), ("cap", cap_centered(P)), ("pin", pin(P))):
+    for name, part in [("cup", cup_centered(P)), ("cap", cap_centered(P))] + [(f"pin_{n:g}", pin(P, n))
+                                                                              for n in P.pin_lens]:
         export_step(part, out / "step" / f"{name}.step")
     settings = bambu3mf.write_settings(out / "bambu_project_settings.config", list(P.filaments))
     write_plates(plates(), out / "plates", out / "plates.csv", lambda name: P.filament, settings=settings,
