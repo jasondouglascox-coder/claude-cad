@@ -15,12 +15,16 @@ uv run python -m rock_tumbler.build    # out/plates/tumbler_1.3mf, out/step, out
 
 ## Print and put together
 
-- One plate, ~124 g of green PLA (slot 1), printed solid (100% infill, 4 walls, set in the project) so water can't
+- One plate, ~127 g of green PLA (slot 1), printed solid (100% infill, 4 walls, set in the project) so water can't
   wick through; a brim holds the cup's foot down while it prints standing 96 mm tall.
-- Push a pin into the socket on each end (flat side doesn't matter), with a drop of superglue. Two spares.
-- Gasket: a ring cut from an inner tube or sheet rubber, 48 mm outside and 43.5 mm inside, laid in the cap.
-  Without one, wrap the neck's thread in PTFE tape. Screw the cap on hand tight (the tread is the handle).
+- Push a pin into the socket on each end with a drop of superglue and let it cure. Two spares. If a pin won't go
+  in, open the socket with a 5.2 mm drill.
+- Gasket: a disc 48 mm across with a 13 mm hole (it fits round the pin boss in the cap and centres itself), cut
+  from an inner tube, sheet rubber, EVA foam or an old jar lid's seal. A cured bead of silicone on the neck's rim
+  works too. PTFE tape alone won't hold water for days. Screw the cap on hand tight (the tread is the handle).
+- Try it first: run it overnight with plain water, then add the stones and grit.
 - Fill: stones to about two thirds, grit, water to just below the top of the stones.
-- The cap (the wide end) goes on the right, over the drive wheel.
+- The cap (the wide end) goes on the right, over the drive wheel. The barrel is 98 mm long between ends 100
+  apart, so it has a millimetre of play at each end.
 
 Decisions: `docs/specs/2026-12-01-barrel.md`. Measurements: `docs/measurements.md`.

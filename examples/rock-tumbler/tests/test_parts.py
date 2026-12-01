@@ -11,7 +11,7 @@ from cadkit.shapes import thread_gap
 from rock_tumbler.assembly import cradle, placed_parts
 from rock_tumbler.params import P, Params
 from rock_tumbler.parts import (bolt_z0, boss_h, cap_centered, chamber, cup_centered, nut_z0, on_bed, pin,
-                                socket_tip, socket_top)
+                                socket_tip, socket_top, sunk)
 
 
 @pytest.fixture(scope="module")
@@ -94,10 +94,15 @@ def test_ends_are_closed_and_sockets_blind(cup, cap):
 
 
 def test_thread_has_play_and_engages_enough_turns():
+    """Where both ridges' center lines run, screwed home (the cup's frame): the turns that carry the load."""
     assert thread_gap(P.thread_depth, P.pitch, P.thread_crest, P.thread_clear, P.thread_flank) > 0.2
-    bolt = (bolt_z0(P), P.neck_top)  # the cup's frame
-    nut = (P.length - P.cap_len, P.length - nut_z0(P))
+    bolt = (bolt_z0(P), P.neck_top - sunk(P))
+    nut = (P.length - (P.cap_len - sunk(P)), P.length - nut_z0(P))
     assert min(bolt[1], nut[1]) - max(bolt[0], nut[0]) >= P.min_turns * P.pitch
+
+
+def test_barrel_leaves_end_float_inside_the_cradle():
+    assert P.length == pytest.approx(P.inside - 2 * P.end_float)
 
 
 def test_pins_reach_the_pivot_tips():
@@ -118,6 +123,20 @@ def test_nothing_clashes_in_the_cradle():
     assert find_clashes(placed_parts(P) + cradle(P)) == []
 
 
+@pytest.mark.parametrize("shove", [-P.end_float, P.end_float])
+def test_barrel_shoved_to_either_end_still_clears_and_keeps_its_pins_in_the_slots(shove):
+    parts = [(n, Pos(0, 0, shove) * s) for n, s in placed_parts(P)]
+    assert find_clashes(parts + cradle(P)) == []
+    d = dict(parts)
+    lo, hi = -P.end_float - P.end_wall, -P.end_float + P.inside + P.end_wall  # the pivots' tips
+    assert d["pin_right"].bounding_box().min.Z <= lo + P.end_float + 1e-6  # through the right end, within a float
+    assert d["pin_left"].bounding_box().max.Z >= hi - P.end_float - 1e-6
+
+
+def test_wheel_stays_under_the_tread_shoved_either_way():
+    assert P.tread_len >= P.wheel_reach + P.end_float
+
+
 def test_a_barrel_too_long_for_the_cradle_clashes():
-    long = Params(length=P.length + 2)
+    long = Params(end_float=-P.end_float)  # 2 mm longer than the inside
     assert find_clashes(placed_parts(long) + cradle(P))

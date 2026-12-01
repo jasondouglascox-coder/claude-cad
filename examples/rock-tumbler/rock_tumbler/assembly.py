@@ -18,17 +18,16 @@ def placed_parts(p: Params = P) -> list[tuple[str, Part]]:
 
 
 def cradle(p: Params = P) -> list[tuple[str, Part]]:
-    """The ends (from the barrel's ends out to the pivot tips) with a slot_w slot down to wheel_drop above the
-    wheel's top, and the wheel reaching wheel_reach in from the right end, its top touching the barrel."""
+    """The ends (inside apart, out to the pivot tips) with a slot_w slot down to wheel_drop above the wheel's top,
+    and the wheel reaching wheel_reach in from the right end, its top touching the barrel."""
     wheel_top = -p.radius
     slot_bottom = wheel_top + p.wheel_drop
     out = []
-    for name, z0 in (("end_right", -p.pin_out), ("end_left", p.length)):
-        w = 2 * p.barrel_d
-        end = Pos(0, wheel_top - 20, z0) * Box(w, p.barrel_d + 40, p.pin_out, align=(Align.CENTER, Align.MIN,
-                                                                                     Align.MIN))
-        end -= Pos(0, slot_bottom, z0) * Box(p.slot_w, p.barrel_d, p.pin_out, align=(Align.CENTER, Align.MIN,
-                                                                                    Align.MIN))
+    lo = -p.end_float  # the right end's inside face; the barrel sits centered between the ends
+    for name, z0 in (("end_right", lo - p.end_wall), ("end_left", lo + p.inside)):
+        w, box = 2 * p.barrel_d, (Align.CENTER, Align.MIN, Align.MIN)
+        end = Pos(0, wheel_top - 20, z0) * Box(w, p.barrel_d + 40, p.end_wall, align=box)
+        end -= Pos(0, slot_bottom, z0) * Box(p.slot_w, p.barrel_d, p.end_wall, align=box)
         out.append((name, Part(end.solids())))
-    out.append(("wheel", Pos(0, wheel_top - p.wheel_d / 2, 0) * Cylinder(p.wheel_d / 2, p.wheel_reach, align=UP)))
+    out.append(("wheel", Pos(0, wheel_top - p.wheel_d / 2, lo) * Cylinder(p.wheel_d / 2, p.wheel_reach, align=UP)))
     return out
