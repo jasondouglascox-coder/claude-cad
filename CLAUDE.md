@@ -71,6 +71,8 @@
   a 70 ml chamber for a handful of stones; the cap carries the Ø85 tread that rests on the rubber drive wheel, the cup
   screws in on a rubber gasket and reaches the far slot on a hollow foot; 5 mm axle pins in sockets for the cradle's
   6 mm slots; printed solid.
+- `examples/earring-tree/`: a red PLA Christmas-tree tab, 30 × 50 × 3 mm (package `earring_tree`) that holds a pair
+  of earrings through two 1.6 mm holes; 0.8 mm chamfer round the top, countersinking the holes.
 
 ## Commands
 
@@ -98,6 +100,7 @@ cd examples/loaf-spacer && uv run pytest -n 6                       # ~10 s, the
 cd examples/remote-cover && uv run pytest -n 6                      # ~15 s, the ladder plate through Bambu
 cd examples/sheep-antlers && uv run pytest -n 6                    # ~15 s, the plate through Bambu
 cd examples/rock-tumbler && uv run pytest -n 6                     # ~15 s, the plate through Bambu
+cd examples/earring-tree && uv run pytest -n 6                     # ~70 s, the plate through Bambu
 ```
 
 ## Rules
