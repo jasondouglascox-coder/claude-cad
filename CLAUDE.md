@@ -74,6 +74,10 @@
 - `examples/earring-tree/`: a red PLA Christmas-tree tab, 24 × 40 × 2.4 mm (package `earring_tree`) that holds a pair
   of studs through two 1.6 mm holes, chamfered round the top; a lid slides over it (5 mm stud room), red with green
   bauble domes (1 swap), printed upright with its roof bridging the inside.
+- `examples/tree-star/`: a 5 ft three-way star of 3/4" PVC for an apple tree (package `tree_star`): three outlines on
+  one axis sharing a top hub and a center hub, 26 gray PETG connectors (teardrop sockets; cable-tie cross holes,
+  screws at the hubs) and 6 slip couplers that close the loops, a 1-3/8" fence top rail spindle through the hubs
+  into a post strapped up the trunk; cut list from `layout`.
 
 ## Commands
 
@@ -102,6 +106,7 @@ cd examples/remote-cover && uv run pytest -n 6                      # ~15 s, the
 cd examples/sheep-antlers && uv run pytest -n 6                    # ~15 s, the plate through Bambu
 cd examples/rock-tumbler && uv run pytest -n 6                     # ~15 s, the plate through Bambu
 cd examples/earring-tree && uv run pytest -n 6                     # ~60 s, tab and lid plates through Bambu
+cd examples/tree-star && uv run pytest -n 6 -m "not slow"        # ~1 min; slow: every plate through Bambu
 ```
 
 ## Rules
