@@ -1,6 +1,6 @@
 """Every dimension in one place (mm). A design change is a one-line edit here; tests derive from these.
 
-A 5 ft three-way star for an apple tree: three five-point star outlines of 3/4" Schedule 40 PVC on one vertical
+A 46" three-way star for an apple tree: three five-point star outlines of 3/4" Schedule 40 PVC on one vertical
 axis, 60 degrees apart, sharing the top point (top hub) and the notch between the legs (center hub). A steel
 spindle (1-3/8" chain-link fence top rail) runs up the axis through the center hub into the top hub, and drops
 into a post of the same rail strapped up the trunk. Printed connectors in gray PETG; every socket has a cross hole
@@ -12,7 +12,7 @@ from cadkit import Printer
 
 @dataclass(frozen=True)
 class Params:
-    height: float = 1524.0  # 5 ft: top point to the leg tips
+    height: float = 46 * 25.4  # top point to the leg tips: 46", the most that cuts from four 10 ft sticks
     stars: int = 3  # on one axis, 180/stars degrees apart
     pvc_od: float = 26.67  # 3/4" Schedule 40 PVC, 1.050" (ASTM D1785)
     pvc_fit: float = 0.5  # diametral clearance in a socket: from the fit coupon
@@ -34,6 +34,7 @@ class Params:
     cut_slack: float = 2.0  # pipes cut this much under socket-bottom to socket-bottom, so loops close
     stick: float = 3048.0  # 10 ft PVC
     kerf: float = 3.0
+    offcut: float = 50.0  # left on every stick, to square an end or re-cut a bad piece
     spindle_below: float = 450.0  # spindle showing between the center hub and the post's top
     overlap: float = 150.0  # spindle's swaged end down inside the post (only the swage fits): measure yours
     ring_h: float = 16.0  # fit coupon rings

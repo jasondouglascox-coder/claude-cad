@@ -1,7 +1,7 @@
 # Tree star
 
 Asked for (2026-12-12): connectors to build a star from 3/4" PVC water pipe, wrapped in Christmas lights, but
-really three stars "like a tripod" so it reads from every side. 5 ft. It goes up in the apple tree, on a pipe
+really three stars "like a tripod" so it reads from every side. 5 ft at first, then 46" (amendment). It goes up in the apple tree, on a pipe
 fastened to the trunk in many spots. Lights zip-tied on (easy to take off), the star comes apart for storage.
 Every connector gets a hole for a zip tie through the pipe, so nothing slips out; the push fit does most of the work.
 Gray PETG.
@@ -12,8 +12,8 @@ Gray PETG.
   (`stars` 3). They share the top point (the top hub) and the notch between the legs (the center hub); from any side
   one star faces you within 30 degrees. Option B (three stars as the sides of a triangle) read as three busy
   overlapping stars; a teepee needed compound angles.
-- **Size:** 1524 mm (5 ft) top point to leg tips: tip radius R = 842 mm, valley radius 322, 612 mm vertex to vertex,
-  1601 mm across the arms.
+- **Size:** 1168 mm (46") top point to leg tips: tip radius R = 646 mm, valley radius 247, 469 mm vertex to vertex,
+  1229 mm (48") across the arms. The most that cuts from four 10 ft sticks with an offcut on each.
 - **Pipe:** 3/4" Schedule 40 PVC, 1.050" (26.67 mm) outside, standard. Not 1/2" PVC: the outline has no bracing,
   so its shape rests on joint stiffness, and 1/2" is half as stiff.
 - **Connectors, 26, plus 6 couplers:** 12 tips (pipes 36 degrees apart), 12 valleys (108 degrees), a top hub
@@ -44,7 +44,7 @@ Gray PETG.
   same rail, strapped up the trunk every 2-3 ft and standing on a rebar stake; one bolt through both. Every rail
   goes swaged end down. The star is built on the ground around its spindle and carried up whole.
   - Why top rail, not 1/2" galvanized pipe (the user's first thought, confirmed 2026-12-12): steel pipe sizes don't
-    slide into each other, and with the star ~3.5 ft over the top strap a 50 mph gust (~30 lb on ~4 sq ft) bends
+    slide into each other, and with a 5 ft star ~3.5 ft over the top strap a 50 mph gust (~30 lb on ~4 sq ft) bends
     1/2" pipe close to yield; top rail has about three times the margin and costs less.
 - **Lights:** the user's own, zip-tied along the outline: star 1, 2, then 3, each loop starting and ending at the
   center hub, plug cord down the post. About 60 ft of outline.
@@ -55,12 +55,13 @@ Pipes are cut `cut_slack` 2 mm under socket bottom to socket bottom so each loop
 
 | Piece | Count | mm | Between |
 | --- | --- | --- | --- |
-| A | 18 | 552.0 | tip and valley |
-| C | 6 | 491.5 | top hub and shoulder valleys |
-| D | 12 | 244.5 | center hub to leg tips, two per pipe under a coupler |
-| Spindle | 1 | 1744 | top hub floor, through the center hub, 450 mm gap, 150 mm into the post |
+| A | 18 | 409.5 (16-1/8") | tip and valley |
+| C | 6 | 348.5 (13-11/16") | top hub and shoulder valleys |
+| D | 12 | 173.0 (6-13/16") | center hub to leg tips, two per pipe under a coupler |
+| Spindle | 1 | 1473 (58") | top hub floor, through the center hub, 450 mm gap, 150 mm into the post |
 
-Six 10 ft sticks (first-fit, 3 mm kerf): 5 A + D three times, 3 A + 2 C + D, 4 C + 4 D, 4 D.
+Four 10 ft sticks (3 mm kerf, at least 50 mm `offcut` left on each): 5 A + C + 3 D twice, 4 A + 2 C + 3 D twice;
+4-6.5" left on each stick. Buy a fifth as a spare.
 
 ## Build order
 
@@ -84,3 +85,10 @@ Six 10 ft sticks (first-fit, 3 mm kerf): 5 A + D three times, 3 A + 2 C + D, 4 C
 - Loops couldn't close with push fits: the six center-hub pipes are split under slip couplers.
 - Spindle overlap 305 -> 150: only the swaged end fits inside the post.
 - 10 mm brims (was 5).
+
+### 2026-12-13: 46" instead of 5 ft
+
+The user asked for 4 ft, easier to get up into the tree. At 4 ft the PVC needs five sticks with the fifth for one
+6" piece, and three sticks cut to within 5/8"; at 46" it is four sticks with 4-6.5" left on each, so 46". The
+connectors don't change (their angles and the pipe set them, not the size); the spindle is 58". `sticks` now
+spreads the cuts so every stick keeps an offcut (first-fit left 13 mm on the last).

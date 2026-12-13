@@ -222,15 +222,25 @@ def cut_list(p: Params) -> dict[float, int]:
 
 
 def sticks(p: Params) -> list[list[float]]:
-    """First-fit decreasing: which cuts come from which 10 ft stick (each cut costs a kerf)."""
-    plan: list[list[float]] = []
-    for c in sorted((q.length for q in segments(p)), reverse=True):
-        for s in plan:
-            if sum(s) + p.kerf * (len(s) + 1) + c <= p.stick:
+    """Which cuts come from which 10 ft stick (each cut costs a kerf, each stick keeps an offcut): as few sticks as
+    first-fit decreasing needs, then the cuts dealt longest first to the stick with the most room, so the spare
+    length is spread over every stick rather than left on the last."""
+    cuts = sorted((q.length for q in segments(p)), reverse=True)
+    room = p.stick - p.offcut
+    first: list[list[float]] = []
+    for c in cuts:
+        for s in first:
+            if sum(s) + p.kerf * (len(s) + 1) + c <= room:
                 s.append(c)
                 break
         else:
-            plan.append([c])
+            first.append([c])
+    plan: list[list[float]] = [[] for _ in first]
+    for c in cuts:
+        s = min(plan, key=lambda s: sum(s) + p.kerf * len(s))
+        if sum(s) + p.kerf * (len(s) + 1) + c > room:
+            return first
+        s.append(c)
     return plan
 
 

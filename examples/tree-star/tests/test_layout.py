@@ -107,8 +107,8 @@ def test_sticks_hold_every_cut_with_kerf():
     plan = layout.sticks(P)
     assert sorted(c for s in plan for c in s) == sorted(q.length for q in layout.segments(P))
     for s in plan:
-        assert sum(s) + P.kerf * len(s) <= P.stick
-    assert len(plan) == 6  # the shopping list says six 10 ft sticks
+        assert sum(s) + P.kerf * len(s) <= P.stick - P.offcut  # room on every stick to square an end or re-cut
+    assert len(plan) == 4  # the shopping list says four 10 ft sticks (and a spare)
 
 
 def test_spindle_runs_from_the_top_hub_floor_through_the_center_hub_into_the_post():

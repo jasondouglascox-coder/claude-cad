@@ -1,8 +1,8 @@
 # Tree star
 
-<img src="docs/images/star.png" width="49%" alt="the 5 ft three-way star on its spindle"> <img src="docs/images/connectors.png" width="49%" alt="tip, valley, top hub and center hub as printed">
+<img src="docs/images/star.png" width="49%" alt="the 46 inch three-way star on its spindle"> <img src="docs/images/connectors.png" width="49%" alt="tip, valley, top hub and center hub as printed">
 
-A 5 ft star for an apple tree: three five-point outlines of 3/4" Schedule 40 PVC on one vertical axis, 60 degrees
+A 46" star for an apple tree: three five-point outlines of 3/4" Schedule 40 PVC on one vertical axis, 60 degrees
 apart, so it reads as a star from every side. 26 gray PETG connectors (12 tips, 12 valleys, a top hub and a center
 hub) and 6 slip couplers that close the loops; tips, valleys and couplers take a cable tie through the pipe, the
 hubs a screw. A 1-3/8" fence top rail spindle runs up the middle and drops into a post of the same rail strapped up
