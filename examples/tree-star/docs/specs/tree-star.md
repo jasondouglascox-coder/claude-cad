@@ -55,9 +55,9 @@ Pipes are cut `cut_slack` 2 mm under socket bottom to socket bottom so each loop
 
 | Piece | Count | mm | Between |
 | --- | --- | --- | --- |
-| A | 18 | 409.5 (16-1/8") | tip and valley |
-| C | 6 | 348.5 (13-11/16") | top hub and shoulder valleys |
-| D | 12 | 173.0 (6-13/16") | center hub to leg tips, two per pipe under a coupler |
+| A | 18 | 410.0 (16-1/8") | tip and valley |
+| C | 6 | 349.5 (13-3/4") | top hub and shoulder valleys |
+| D | 12 | 173.5 (6-13/16") | center hub to leg tips, two per pipe under a coupler |
 | Spindle | 1 | 1473 (58") | top hub floor, through the center hub, 450 mm gap, 150 mm into the post |
 
 Four 10 ft sticks (3 mm kerf, at least 50 mm `offcut` left on each): 5 A + C + 3 D twice, 4 A + 2 C + 3 D twice;
@@ -96,4 +96,5 @@ spreads the cuts so every stick keeps an offcut (first-fit left 13 mm on the las
 ### 2026-12-13: fit coupon results
 
 PVC: ring 1, 0.2 mm clearance, fit right, so `pvc_fit` 0.5 -> 0.2 (bores 26.87 mm). Top rail: all three rings far
-too loose, so the user's rail is well under the nominal 1.375"; the hubs wait for its measured outside.
+too loose, so the user's rail is well under the nominal 1.375"; the hubs wait for its measured outside. The
+tighter bores move the socket bottoms out a little: cuts 410.0, 349.5, 173.5.
