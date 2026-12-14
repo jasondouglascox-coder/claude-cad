@@ -47,7 +47,7 @@ Gray PETG.
     slide into each other, and with a 5 ft star ~3.5 ft over the top strap a 50 mph gust (~30 lb on ~4 sq ft) bends
     1/2" pipe close to yield; top rail has about three times the margin and costs less.
 - **Lights:** the user's own, zip-tied along the outline: star 1, 2, then 3, each loop starting and ending at the
-  center hub, plug cord down the post. About 60 ft of outline.
+  center hub, plug cord down the post. About 46 ft of outline (amendment).
 
 ## Cut list (from `layout.segments`, `out/cut_list.csv`)
 
@@ -123,3 +123,8 @@ Bambu Studio said center_1 needed support ("floating regions"): each screw hole 
 socket's keel ridge, so the ridge past the hole started in mid-air. The holes now turn round the side, past the
 keel's flats (`holes`), and the slicer test fails on any Bambu warning (cadkit `slice_report` reads them from
 its log); every plate slices with none.
+
+Lights (2026-12-14): zip ties for now; a snap clip on the pipe was offered and can come later. One string per star
+(each loop 15.4 ft, a 50-light mini string), strings joined at the center hub. Two ties an edge: mid-edge and 2"
+from the valley end, since a taut string cuts across an inside corner but pulls itself round a tip; 60 in all.
+Printable sheet: `docs/lights.pdf`.

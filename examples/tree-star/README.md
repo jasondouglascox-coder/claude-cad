@@ -16,3 +16,6 @@ uv run python -m tree_star.build         # out/plates, out/step, out/cut_list.cs
 
 Print the fit coupon first, then tips, valleys and couplers. Size the top rail before printing the hubs: calipers on
 the plain end, or the rail gauge plate (push the rail in until it stops, measure how deep, `parts.gauge_od`).
+
+Lights: one string per star, zip-tied 2 to an edge (mid-edge and 2" from each valley), none at the tips. The
+printable sheet is `docs/lights.pdf` (`docs/images/lights.png`; drawn by `docs/lights_sheet.py`).
