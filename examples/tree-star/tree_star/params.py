@@ -15,7 +15,7 @@ class Params:
     height: float = 46 * 25.4  # top point to the leg tips: 46", the most that cuts from four 10 ft sticks
     stars: int = 3  # on one axis, 180/stars degrees apart
     pvc_od: float = 26.67  # 3/4" Schedule 40 PVC, 1.050" (ASTM D1785)
-    pvc_fit: float = 0.5  # diametral clearance in a socket: from the fit coupon
+    pvc_fit: float = 0.2  # diametral clearance in a socket: the coupon's ring 1 fit right (2026-12-13)
     pvc_fits: tuple = (0.2, 0.35, 0.5, 0.65, 0.8)  # the coupon's rings, 1 to 5 notches
     socket_depth: float = 32.0  # about 1-1/4", like a store-bought fitting
     wall: float = 3.0  # socket wall

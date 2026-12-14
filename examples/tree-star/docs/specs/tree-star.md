@@ -92,3 +92,8 @@ The user asked for 4 ft, easier to get up into the tree. At 4 ft the PVC needs f
 6" piece, and three sticks cut to within 5/8"; at 46" it is four sticks with 4-6.5" left on each, so 46". The
 connectors don't change (their angles and the pipe set them, not the size); the spindle is 58". `sticks` now
 spreads the cuts so every stick keeps an offcut (first-fit left 13 mm on the last).
+
+### 2026-12-13: fit coupon results
+
+PVC: ring 1, 0.2 mm clearance, fit right, so `pvc_fit` 0.5 -> 0.2 (bores 26.87 mm). Top rail: all three rings far
+too loose, so the user's rail is well under the nominal 1.375"; the hubs wait for its measured outside.
