@@ -222,26 +222,24 @@ def cut_list(p: Params) -> dict[float, int]:
 
 
 def sticks(p: Params) -> list[list[float]]:
-    """Which cuts come from which 10 ft stick (each cut costs a kerf, each stick keeps an offcut): as few sticks as
-    first-fit decreasing needs, then the cuts dealt longest first to the stick with the most room, so the spare
-    length is spread over every stick rather than left on the last."""
+    """Which cuts come from which 10 ft stick (each cut costs a kerf, each stick keeps an offcut): the fewest sticks
+    that take the cuts dealt longest first to the stick with the most room, so the spare length is spread over
+    every stick rather than left on the last."""
     cuts = sorted((q.length for q in segments(p)), reverse=True)
     room = p.stick - p.offcut
-    first: list[list[float]] = []
-    for c in cuts:
-        for s in first:
-            if sum(s) + p.kerf * (len(s) + 1) + c <= room:
-                s.append(c)
+    if cuts[0] + p.kerf > room:
+        raise ValueError(f"a {cuts[0]:.0f} mm cut doesn't fit a {p.stick:.0f} mm stick")
+    n = math.ceil((sum(cuts) + p.kerf * len(cuts)) / room)
+    while True:
+        plan: list[list[float]] = [[] for _ in range(n)]
+        for c in cuts:
+            s = min(plan, key=lambda s: sum(s) + p.kerf * len(s))
+            if sum(s) + p.kerf * (len(s) + 1) + c > room:
                 break
+            s.append(c)
         else:
-            first.append([c])
-    plan: list[list[float]] = [[] for _ in first]
-    for c in cuts:
-        s = min(plan, key=lambda s: sum(s) + p.kerf * len(s))
-        if sum(s) + p.kerf * (len(s) + 1) + c > room:
-            return first
-        s.append(c)
-    return plan
+            return plan
+        n += 1
 
 
 def spindle_length(p: Params) -> float:

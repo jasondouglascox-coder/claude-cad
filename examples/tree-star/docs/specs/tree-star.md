@@ -56,7 +56,7 @@ Pipes are cut `cut_slack` 2 mm under socket bottom to socket bottom so each loop
 | Piece | Count | mm | Between |
 | --- | --- | --- | --- |
 | A | 18 | 410.0 (16-1/8") | tip and valley |
-| C | 6 | 349.5 (13-3/4") | top hub and shoulder valleys |
+| C | 6 | 351.5 (13-13/16") | top hub and shoulder valleys |
 | D | 12 | 173.5 (6-13/16") | center hub to leg tips, two per pipe under a coupler |
 | Spindle | 1 | 1473 (58") | top hub floor, through the center hub, 450 mm gap, 150 mm into the post |
 
@@ -110,3 +110,9 @@ point sits on the bed (tips 91 -> 73 cm3, valleys 47 -> 28; the star's points 17
 above the point stays: at 36 degrees the two bores only get a web apart 45 mm out.
 The top hub the same (the user: "a long cylinder before it V's"): its spindle sleeve now starts where the spindle's
 bore does (`top_floor`), on a 40-degree cone, and the six tubes come down to a rounded point on the bed under it.
+
+### 2026-12-14: the rail is 33 mm, a 34 mm bore
+
+The user measured the top rail at 33 mm with a ruler and asked for a 34 mm bore, loose enough to slip on (the
+center hub is bolted anyway): `rail_od` 33.0, `rail_fit` 1.0. The thinner spindle lets the top hub's sockets
+come 2.3 mm closer to the point, so the C pipes are 2 mm longer: 351.5 mm (13-13/16").

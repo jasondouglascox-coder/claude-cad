@@ -21,8 +21,8 @@ class Params:
     wall: float = 3.0  # socket wall
     web: float = 2.0  # least plastic between two bores, or a bore and the spindle
     max_overhang: float = 43.0  # teardrops keep every underside within this of vertical (45 with margin)
-    rail_od: float = 34.93  # 1-3/8" fence top rail, nominal: measure yours before printing the hubs
-    rail_fit: float = 0.5  # diametral clearance round the spindle
+    rail_od: float = 33.0  # the user's "1-3/8" top rail, measured 33 mm (nominal 34.93: the coupon rings were all loose)
+    rail_fit: float = 1.0  # diametral clearance round the spindle: a 34 mm bore, slips on (the user's call)
     rail_fits: tuple = (0.3, 0.5, 0.7)
     gauge_top: float = 36.0  # rail gauge (no calipers): bore at the rim, narrowing going down...
     gauge_taper: float = 0.1  # ...this much per mm of depth...
