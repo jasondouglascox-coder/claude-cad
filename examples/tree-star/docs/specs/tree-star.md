@@ -51,17 +51,18 @@ Gray PETG.
 
 ## Cut list (from `layout.segments`, `out/cut_list.csv`)
 
-Pipes are cut `cut_slack` 2 mm under socket bottom to socket bottom so each loop closes.
+Pipes are cut `cut_slack` 2 mm under socket bottom to socket bottom so each loop closes, then rounded down to a
+whole 1/4" (`cut_step`, amendment).
 
 | Piece | Count | mm | Between |
 | --- | --- | --- | --- |
-| A | 18 | 410.0 (16-1/8") | tip and valley |
-| C | 6 | 351.5 (13-13/16") | top hub and shoulder valleys |
-| D | 12 | 173.5 (6-13/16") | center hub to leg tips, two per pipe under a coupler |
+| A | 18 | 406.4 (16") | tip and valley |
+| C | 6 | 349.25 (13-3/4") | top hub and shoulder valleys |
+| D | 12 | 171.45 (6-3/4") | center hub to leg tips, two per pipe under a coupler |
 | Spindle | 1 | 1473 (58") | top hub floor, through the center hub, 450 mm gap, 150 mm into the post |
 
 Four 10 ft sticks (3 mm kerf, at least 50 mm `offcut` left on each): 5 A + C + 3 D twice, 4 A + 2 C + 3 D twice;
-4-6.5" left on each stick. Buy a fifth as a spare.
+about 5" and 7" left on them. Buy a fifth as a spare.
 
 ## Build order
 
@@ -128,3 +129,9 @@ Lights (2026-12-14): zip ties for now; a snap clip on the pipe was offered and c
 (each loop 15.4 ft, a 50-light mini string), strings joined at the center hub. Two ties an edge: mid-edge and 2"
 from the valley end, since a taut string cuts across an inside corner but pulls itself round a tip; 60 in all.
 Printable sheet: `docs/lights.pdf`.
+
+Cuts to whole quarter inches (2026-12-14): the user asked for sizes easy to mark on a tape. Each cut rounds
+down to a whole 1/4" (`cut_step`): A 16" (was 16-1/8", 3.6 mm shorter), C 13-3/4" (2.3 mm), D 6-3/4" (2.1 mm).
+Down, never up: a short pipe just sits shy of its socket bottom (1-2 mm at each end, ~30 mm of the 32 still
+engaged), a long one would stop the loop closing. The D pieces go home in their connectors and the gap under the
+coupler grows from 40 to 44 mm; the coupler still covers 30 mm of each. Same four sticks, 5-7" left on each.

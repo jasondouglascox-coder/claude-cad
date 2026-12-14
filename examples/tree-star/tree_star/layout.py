@@ -204,19 +204,27 @@ def segments(p: Params) -> list[Segment]:
     for q in pipes(p):
         base = tuple(np.add(q.start, np.multiply(q.dir, socket_d(p, q.kinds[0]) + p.cut_slack / 2)))
         if not closing(q):
-            out.append(Segment(q.name, q.ends, base, q.dir, q.cut, 0.0))
+            cut = _round_down(p, q.cut)
+            out.append(Segment(q.name, q.ends, base, q.dir, cut, (q.cut - cut) / 2))  # shy at both ends
             continue
-        half, cp = (q.cut - p.slip_gap) / 2, q.name.replace("pipe", "coupler")
+        raw = (q.cut - p.slip_gap) / 2
+        half, cp = _round_down(p, raw), q.name.replace("pipe", "coupler")
+        # each piece home in its connector: the gap under the coupler takes what rounding left
         out.append(Segment(q.name + "_a", (q.ends[0], cp), base, q.dir, half, 0.0))
-        out.append(Segment(q.name + "_b", (cp, q.ends[1]), base, q.dir, half, half + p.slip_gap))
+        out.append(Segment(q.name + "_b", (cp, q.ends[1]), base, q.dir, half, q.cut - half))
     return out
 
 
+def _round_down(p: Params, mm: float) -> float:
+    """A cut rounded down to a whole cut_step (1/4"), so it marks easily on a tape."""
+    return math.floor(mm / p.cut_step + 1e-9) * p.cut_step
+
+
 def cut_list(p: Params) -> dict[float, int]:
-    """Cut length (mm, to 0.5) -> how many."""
+    """Cut length (mm, to 0.01) -> how many."""
     out: dict[float, int] = {}
     for q in segments(p):
-        c = round(q.length * 2) / 2
+        c = round(q.length, 2)
         out[c] = out.get(c, 0) + 1
     return dict(sorted(out.items(), reverse=True))
 

@@ -36,6 +36,7 @@ class Params:
     screw_d: float = 4.4  # hubs (neighbors crowd a tie): hole through the outer wall for a #8 sheet-metal screw
     slip_gap: float = 40.0  # each half-star closes with its last pipe in two pieces this far apart under a coupler
     cut_slack: float = 2.0  # pipes cut this much under socket-bottom to socket-bottom, so loops close
+    cut_step: float = 25.4 / 4  # then rounded down to a whole 1/4", easy to mark (a short pipe just sits shy)
     stick: float = 3048.0  # 10 ft PVC
     kerf: float = 3.0
     offcut: float = 50.0  # left on every stick, to square an end or re-cut a bad piece

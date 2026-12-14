@@ -82,7 +82,9 @@ def test_each_half_star_closes_through_a_slip_coupler():
     assert len(couplers) == 2 * P.stars
     for c in couplers:
         a, b = [s for s in segs if c.name in s.ends]
-        assert b.offset - (a.offset + a.length) == pytest.approx(P.slip_gap)
+        gap = b.offset - (a.offset + a.length)
+        assert P.slip_gap - 1e-6 <= gap < P.slip_gap + 2 * P.cut_step  # rounding the pieces down widens it
+        assert (layout.coupler_length(P) - gap) / 2 >= P.socket_depth - P.cut_step  # the coupler still grips both
         assert P.slip_gap >= P.socket_depth + 2  # room to slide the second piece into its socket
         assert layout.coupler_length(P) == pytest.approx(P.slip_gap + 2 * P.socket_depth)
         assert a.length - P.socket_depth >= layout.coupler_length(P)  # the coupler parks on the first piece
@@ -95,6 +97,18 @@ def test_pipes_join_the_socket_bottoms_less_the_slack():
     for q in pipes:
         assert q.cut == pytest.approx(layout.edge(P) - layout.socket_d(P, q.kinds[0]) - layout.socket_d(P, q.kinds[1])
                                       - P.cut_slack)
+
+
+def test_cuts_round_down_to_the_cut_step():
+    """Every piece is a whole number of cut_step (1/4"), easy on a tape, and never longer than the joint allows."""
+    raw = {}
+    for q in layout.pipes(P):
+        raw[q.name] = (q.cut - P.slip_gap) / 2 if layout.closing(q) else q.cut
+    for s in layout.segments(P):
+        want = raw[s.name.removesuffix("_a").removesuffix("_b")]
+        steps = s.length / P.cut_step
+        assert steps == pytest.approx(round(steps))
+        assert want - P.cut_step < s.length <= want + 1e-6
 
 
 def test_cut_list_has_three_lengths():
