@@ -14,4 +14,5 @@ uv run pytest -n 6                       # geometry, print checks, the assembled
 uv run python -m tree_star.build         # out/plates, out/step, out/cut_list.csv, out/render
 ```
 
-Print the fit coupon first, then tips, valleys and couplers; measure the top rail before printing the hubs.
+Print the fit coupon first, then tips, valleys and couplers. Size the top rail before printing the hubs: calipers on
+the plain end, or the rail gauge plate (push the rail in until it stops, measure how deep, `parts.gauge_od`).

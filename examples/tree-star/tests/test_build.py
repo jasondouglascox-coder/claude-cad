@@ -30,7 +30,7 @@ def test_every_connector_is_on_a_plate_once(out):
             assert filament == settings().filament(P.filament_gray)
             kind = name.rsplit("_", 1)[0]
             got[kind] = got.get(kind, 0) + 1
-    want = build.counts(P) | {"pvc_fit": len(P.pvc_fits), "rail_fit": len(P.rail_fits)}
+    want = build.counts(P) | {"pvc_fit": len(P.pvc_fits), "rail_fit": len(P.rail_fits), "rail_gauge": 1}
     assert got == want
 
 

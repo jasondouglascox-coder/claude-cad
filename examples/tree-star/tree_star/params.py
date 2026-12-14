@@ -24,6 +24,10 @@ class Params:
     rail_od: float = 34.93  # 1-3/8" fence top rail, nominal: measure yours before printing the hubs
     rail_fit: float = 0.5  # diametral clearance round the spindle
     rail_fits: tuple = (0.3, 0.5, 0.7)
+    gauge_top: float = 36.0  # rail gauge (no calipers): bore at the rim, narrowing going down...
+    gauge_taper: float = 0.1  # ...this much per mm of depth...
+    gauge_h: float = 50.0  # ...to 31 mm at the bottom
+    gauge_wall: float = 2.4
     rail_wall: float = 4.0  # hub sleeve round the spindle
     top_floor: float = 20.0  # top hub: from the point down to the spindle's end
     collar: float = 30.0  # center hub: sleeve past the vertex (into the star), carries the bolt
@@ -47,7 +51,7 @@ class Params:
     printer: Printer = Printer()
 
     def __post_init__(self):
-        for name in ("ring_h", "collar"):
+        for name in ("ring_h", "collar", "gauge_h"):
             object.__setattr__(self, name, self.printer.snap(getattr(self, name)))
         if self.stars < 2:
             raise ValueError(f"stars {self.stars}: need at least 2 on the axis to see one from every side")

@@ -1,6 +1,6 @@
 """Connectors in PRINT orientation (flat on Z = 0), and the fit coupon's rings.
 
-Tips and valleys stand vertex-down on a round foot, their two sockets opening up and out in the XZ plane, tie holes
+Tips and valleys stand on their point (the round end sliced flat by the bed), their two sockets opening up and out in the XZ plane, tie holes
 along Y. The hubs print upside down from how they hang, so every socket and the spindle bore open upward; their
 sockets take a screw through the outer wall instead of a tie. Couplers stand on end. Sockets tilted past the
 overhang limit (the valleys' and the center hub's, 54 degrees from vertical) get a teardrop bore (peak up), with
@@ -8,7 +8,7 @@ the outside peaked over it so the wall stays whole, and a teardrop keel under; t
 teardrops with their bottoms on layers."""
 import math
 
-from build123d import Align, Box, Circle, Cylinder, Location, Part, Plane, Pos, Sphere, Vector, extrude
+from build123d import Align, Box, Circle, Cone, Cylinder, Location, Part, Plane, Pos, Sphere, Vector, extrude
 
 from cadkit.shapes import poly
 from tree_star import layout
@@ -55,16 +55,11 @@ def _r_out(p: Params) -> float:
     return layout.bore_r(p) + p.wall
 
 
-def foot(p: Params) -> float:
-    """Tips and valleys: the vertex sits this high on a round foot (a layer multiple)."""
-    return p.printer.snap(_r_out(p) + 1.0)
-
-
 def print_sockets(p: Params, kind: str) -> tuple[tuple, list[tuple]]:
     """(vertex, socket directions) in print orientation."""
     if kind in ("tip", "valley"):
         h = math.radians(18 if kind == "tip" else 54)
-        return (0, 0, foot(p)), [(math.sin(h), 0, math.cos(h)), (-math.sin(h), 0, math.cos(h))]
+        return (0, 0, 0), [(math.sin(h), 0, math.cos(h)), (-math.sin(h), 0, math.cos(h))]
     a = math.radians(layout.hub_tilt(p, kind))
     dirs = [(math.sin(a) * math.cos(math.radians(60 * j * 3 / p.stars)),
              math.sin(a) * math.sin(math.radians(60 * j * 3 / p.stars)), math.cos(a)) for j in range(2 * p.stars)]
@@ -166,11 +161,18 @@ def make(p: Params = P, kind: str = "tip") -> Part:
     keep = [_tube(p, v, a, d + p.socket_depth, ro, peak=-1, both=True) for a in dirs]
     cut = bores(p, kind) + [_hole_cut(p, *h) for h in holes(p, kind)]
     if kind in ("tip", "valley"):
-        keep += [Cylinder(ro + 0.6, v[2], align=MIN), Pos(*v) * Sphere(ro + 0.3)]  # not tangent: clean fuses
+        keep.append(Pos(*v) * Sphere(ro + 0.3))  # rounds the tube ends over the point; the bed slices it flat
     else:
         rs = layout.rail_bore_r(p)
         top = _sleeve_top(p, kind)
-        keep.append(Cylinder(rs + p.rail_wall, top, align=MIN))
+        if kind == "top":  # the sleeve from where the spindle's bore starts, a 40-degree cone under it; the
+            # tubes come down to a rounded point on the bed below that
+            ro_s, h = rs + p.rail_wall, p.printer.snap(6.0)
+            keep += [Pos(0, 0, p.top_floor) * Cylinder(ro_s, top - p.top_floor, align=MIN),
+                     Pos(0, 0, p.top_floor - h) * Cone(ro_s - h * math.tan(math.radians(40)), ro_s, h, align=MIN),
+                     Pos(*v) * Sphere(ro + 0.3)]
+        else:
+            keep.append(Cylinder(rs + p.rail_wall, top, align=MIN))
         if kind == "top":
             cut.append(Pos(0, 0, p.top_floor) * Cylinder(rs, 500, align=MIN))
         else:
@@ -210,3 +212,25 @@ def notches(ring: Part, p: Params) -> int:
     """Count a ring's rim notches: the pieces of a slab just under its top."""
     slab = Pos(0, 0, p.ring_h - p.notch_d / 2) * Box(500, 500, 0.2, align=(Align.CENTER,) * 3)
     return len((ring & slab).solids())
+
+
+def gauge_depth(p: Params, od: float) -> float:
+    """How far under the rail gauge's rim a rod of this diameter stops."""
+    return (p.gauge_top - od) / p.gauge_taper
+
+
+def gauge_od(p: Params, depth: float) -> float:
+    """The rail gauge read back: a rod that went in this far (mm, rim to where it stopped) is this thick, as this
+    printer prints a bore (so the hubs' bore made to it fits the same)."""
+    return p.gauge_top - p.gauge_taper * depth
+
+
+def rail_gauge(p: Params = P) -> Part:
+    """A sleeve whose bore narrows going down, for sizing the top rail without calipers: push the rail's plain end
+    in until it stops, mark it at the rim, measure end to mark. Wide end up, so the bore leans out (no overhang)."""
+    h = p.gauge_h
+    top, bottom = p.gauge_top / 2, gauge_od(p, h) / 2
+    body = Cylinder(top + p.gauge_wall, h, align=MIN) - Pos(0, 0, -0.01) * Cone(bottom, top, h + 0.02, align=MIN)
+    out = Part(body.solids())
+    out.label = "rail_gauge"
+    return out

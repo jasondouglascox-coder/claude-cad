@@ -2,12 +2,12 @@
 than 45 degrees (tilted sockets get teardrop bores and keels), tops on layers. Sockets are as deep as asked, and a
 tie hole crosses every socket. Expectations come from params and layout.
 
-Print orientation: tips and valleys stand vertex-down on a round foot, sockets opening up, the star's plane = XZ,
+Print orientation: tips and valleys stand on their point, sockets opening up, the star's plane = XZ,
 tie holes along Y. Hubs print upside down from how they hang: sockets and the spindle bore open up."""
 import math
 
 import pytest
-from build123d import Align, Cylinder, Plane, Pos, Vector
+from build123d import Align, Box, Cylinder, Plane, Pos, Vector
 
 from cadkit.checks import open_edges, off_layer_z, overhangs, printable_problems
 from tree_star import layout, parts
@@ -132,3 +132,36 @@ def test_fit_rings_step_through_the_clearances(which):
         assert (ring & bore).volume == pytest.approx(0, abs=1e-3)
         assert (ring & Cylinder((od + fit) / 2 + 0.05, 100, align=(Align.CENTER,) * 3)).volume > 0
         assert parts.notches(ring, P) == k + 1  # which ring is which, counted on its rim
+
+
+def test_rail_gauge_reads_the_rail_by_depth():
+    """No calipers: a sleeve whose bore narrows by gauge_taper mm per mm going down. A rod of diameter od stops
+    at the depth parts.gauge_depth(od) under the rim, and parts.gauge_od reads it back."""
+    g = parts.rail_gauge(P)
+    assert printable_problems(parts.on_bed(g), P.printer) == []
+    assert open_edges(g) == 0 and off_layer_z(g, P.printer) == [] and overhangs(g, 45) == []
+    top = g.bounding_box().max.Z
+    for od in (32.0, 33.4, 34.9):
+        d = parts.gauge_depth(P, od)
+        assert parts.gauge_od(P, d) == pytest.approx(od)
+        assert (g & rod((0, 0, top - d + 0.3), (0, 0, 1), 50, od / 2)).volume == pytest.approx(0, abs=1e-3)
+        assert (g & rod((0, 0, top - d - 0.6), (0, 0, 1), 0.3, od / 2)).volume > 0  # and stops there
+
+
+def test_tips_and_valleys_stand_on_their_point():
+    """No post under the point: the vertex is on the bed, the round end sliced flat there, so nothing of the
+    connector sticks out past the star's point."""
+    for kind in ("tip", "valley"):
+        v, _ = parts.print_sockets(P, kind)
+        assert v[2] == 0
+        part = parts.make(P, kind)
+        assert part.bounding_box().min.Z == pytest.approx(0, abs=1e-6)
+
+
+def test_top_hub_rises_from_its_point():
+    """The spindle sleeve starts where the spindle's bore does; under it the socket tubes come down to a rounded
+    point on the bed, no cylinder."""
+    part = parts.make(P, "top")
+    slab = Pos(0, 0, 1) * Box(300, 300, 1, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    near_bed = (part & slab).bounding_box().size.X
+    assert near_bed < 2 * (layout.rail_bore_r(P) + P.rail_wall) - 4

@@ -26,14 +26,14 @@ Gray PETG.
     plane: a guide for a 1/4" bit through the pipe, then a cable tie through both.
   - **Hubs:** a 4.4 mm hole through each socket's outer wall (the side away from the axis) for a #8 sheet-metal
     screw into the pipe. Neighboring sockets block a drill across and leave under 4 mm to loop a tie.
-- **Print orientation, no supports:** tips and valleys stand vertex-down on a round foot (sphere over a short
-  cylinder), sockets opening up. Hubs print upside down from how they hang, so all sockets and the spindle bore
+- **Print orientation, no supports:** tips and valleys stand on their point, sockets opening up: a sphere rounds
+  the tube ends over the point and the bed slices it flat (a Ø34 mm footprint). Hubs print upside down from how they hang, so all sockets and the spindle bore
   open up. Couplers stand on end. Sockets tilted past 43 degrees (valleys, center hub: 54) get a teardrop bore
   (peak up) and an outside peaked both ways, a keel under and a crown over the bore's peak, in one profile so the
   3 mm wall holds all round. Tie and bolt holes are horizontal teardrops with their bottoms on layers.
   `overhangs(part, 45)` is empty for every part.
 - **Slicer:** 3 walls, 15% infill (4 walls / 25% sliced 668 g for the 12 tips, 3 / 15% 531 g; hollow stems saved
-  under 5%; with every fix: coupon 37 g, tips 532, valleys 382, hubs 271, couplers 203, ~1.42 kg), 10 mm outer brim (tall parts on small feet: the top hub tips over at 16 degrees). Gray PETG, AMS slot 1.
+  under 5%; now: coupon 37 g, rail gauge 23, tips 462, valleys 299, hubs 266, couplers 201, ~1.29 kg), 10 mm outer brim (tall parts on small feet: the top hub tips over at 16 degrees). Gray PETG, AMS slot 1.
 - **Closing the loops:** a push-fit pipe can't go into two facing sockets at once. So the hubs go on the spindle
   first, and each star is two chains of five pipes from the top hub down to the center hub. The last pipe of each
   chain (center hub to a leg tip) is two equal pieces 40 mm apart (`slip_gap`), joined by a 104 mm slip coupler
@@ -68,7 +68,9 @@ Four 10 ft sticks (3 mm kerf, at least 50 mm `offcut` left on each): 5 A + C + 3
 1. Fit coupon: five PVC rings (0.2-0.8 mm clearance, 1-5 notches) and three top rail rings (0.3-0.7). Pick the
    snug ones and set `pvc_fit`, `rail_fit`.
 2. Tips, valleys and couplers (a plate each).
-3. Measure the top rail (calipers, plain end) into `rail_od` and print the hubs.
+3. Size the top rail: with calipers on the plain end, or (no calipers) print the rail gauge, a sleeve whose bore
+   narrows from 36 mm at the rim by 0.1 mm per mm; push the plain end in until it stops, mark it at the rim, and
+   measure end to mark: `parts.gauge_od` turns the depth into `rail_od`. Then print the hubs.
 4. Cut the PVC and the spindle. Slide the center hub onto the spindle and drill and bolt it, then set the top
    hub on the spindle's end.
 5. Each half-star from the top hub down: pipe C, valley, A, tip, A, valley, A, leg tip, then the two D pieces
@@ -98,3 +100,13 @@ spreads the cuts so every stick keeps an offcut (first-fit left 13 mm on the las
 PVC: ring 1, 0.2 mm clearance, fit right, so `pvc_fit` 0.5 -> 0.2 (bores 26.87 mm). Top rail: all three rings far
 too loose, so the user's rail is well under the nominal 1.375"; the hubs wait for its measured outside. The
 tighter bores move the socket bottoms out a little: cuts 410.0, 349.5, 173.5.
+
+### 2026-12-13: no calipers, a rail gauge; tips and valleys on their point
+
+The user has no calipers, so the top rail is sized with a printed taper gauge (`parts.rail_gauge`, its own plate):
+1.375" rail stops 0.42" deep, 1.315" 1.02", 1.25" 1.67". It reads the rail as this printer prints a bore, which is
+what the hubs need. The user asked why the tips started so far up: the 17.6 mm post under each point is gone, the
+point sits on the bed (tips 91 -> 73 cm3, valleys 47 -> 28; the star's points 17.6 mm less stubby). The solid stem
+above the point stays: at 36 degrees the two bores only get a web apart 45 mm out.
+The top hub the same (the user: "a long cylinder before it V's"): its spindle sleeve now starts where the spindle's
+bore does (`top_floor`), on a 40-degree cone, and the six tubes come down to a rounded point on the bed under it.

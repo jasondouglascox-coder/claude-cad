@@ -34,6 +34,7 @@ def rings(p: Params = P) -> list[tuple[str, object]]:
 
 def plates(p: Params = P) -> list[Plate]:
     out = [Plate("fit_coupon", 1, bed, settings=RINGS) for bed in pack(rings(p), p.printer)]
+    out.append(Plate("rail_gauge", 1, pack([("rail_gauge_1", parts.rail_gauge(p))], p.printer)[0], settings=RINGS))
     n = counts(p)
     for group, kinds in (("tips", ("tip",)), ("valleys", ("valley",)), ("hubs", ("top", "center")),
                          ("couplers", ("coupler",))):
