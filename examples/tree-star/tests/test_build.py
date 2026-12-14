@@ -59,4 +59,5 @@ def test_slicer_reads_and_slices_every_plate_in_gray(out, tmp_path):
         report = s.slice_report(plate, tmp_path / plate.name)
         used = [r[0] for r in report["layers"] if r[0]]  # a tilted rim can leave the last layer empty
         assert used == [(settings().filament(P.filament_gray),)], plate.name
+        assert report["warnings"] == [], (plate.name, report["warnings"])  # e.g. "has floating regions"
         print(plate.name, report["grams"])

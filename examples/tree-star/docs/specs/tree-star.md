@@ -116,3 +116,10 @@ bore does (`top_floor`), on a 40-degree cone, and the six tubes come down to a r
 The user measured the top rail at 33 mm with a ruler and asked for a 34 mm bore, loose enough to slip on (the
 center hub is bolted anyway): `rail_od` 33.0, `rail_fit` 1.0. The thinner spindle lets the top hub's sockets
 come 2.3 mm closer to the point, so the C pipes are 2 mm longer: 351.5 mm (13-13/16").
+
+### 2026-12-14: center hub screw holes off the keel
+
+Bambu Studio said center_1 needed support ("floating regions"): each screw hole went straight down through its
+socket's keel ridge, so the ridge past the hole started in mid-air. The holes now turn round the side, past the
+keel's flats (`holes`), and the slicer test fails on any Bambu warning (cadkit `slice_report` reads them from
+its log); every plate slices with none.

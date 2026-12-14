@@ -12,6 +12,7 @@ directory, so it runs in a temp dir.
 """
 import os
 import platform
+import re
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -30,7 +31,7 @@ def find() -> Path | None:
     return Path(p) if p and Path(p).exists() else None
 
 
-def _run(args: list[str], timeout: int = 600) -> None:
+def _run(args: list[str], timeout: int = 600) -> str:
     exe = find()
     if exe is None:
         raise FileNotFoundError("Bambu Studio not found; set CADKIT_SLICER_PATH (or BAMBU_STUDIO) to its executable")
@@ -38,6 +39,13 @@ def _run(args: list[str], timeout: int = 600) -> None:
         r = subprocess.run([str(exe), *args], cwd=cwd, capture_output=True, text=True, timeout=timeout)
     if r.returncode:
         raise RuntimeError(f"Bambu Studio exited {r.returncode}: {' '.join(args)}\n{r.stdout[-2000:]}")
+    return r.stdout + r.stderr
+
+
+def parse_slice_warnings(log: str) -> list[str]:
+    """Bambu's slicing warnings (a part that needs support, floating regions, ...) from its log at --debug 2: it
+    writes them nowhere else."""
+    return [m.group(1).strip() for m in re.finditer(r"found \w+ slicing warnings: (.*)", log)]
 
 
 def roundtrip(src: Path, dst: Path | None = None) -> Path:
@@ -49,12 +57,14 @@ def roundtrip(src: Path, dst: Path | None = None) -> Path:
 
 
 def slice_report(src: Path, dst: Path | None = None) -> dict:
-    """Slice plate 1. Returns {"grams": {filament: g}, "layers": [(filaments, first layer, last layer)]},
-    filaments numbered from 1 as in the slicer's list."""
+    """Slice plate 1. Returns {"grams": {filament: g}, "layers": [(filaments, first layer, last layer)],
+    "warnings": [the slicer's warnings, e.g. a part it thinks needs support]}, filaments numbered from 1 as in the
+    slicer's list."""
     src = Path(src).resolve()
     dst = Path(dst or src.with_suffix(".sliced.3mf")).resolve()
-    _run(["--slice", "1", "--export-3mf", str(dst), str(src)])
-    return parse_slice_info(zipfile.ZipFile(dst).read("Metadata/slice_info.config"))
+    log = _run(["--debug", "2", "--slice", "1", "--export-3mf", str(dst), str(src)])
+    return parse_slice_info(zipfile.ZipFile(dst).read("Metadata/slice_info.config")) | {
+        "warnings": parse_slice_warnings(log)}
 
 
 def plate_gcode(sliced: Path, plate: int = 1) -> str:

@@ -112,7 +112,8 @@ Bambu Studio is the one cadkit ships with. Adding PrusaSlicer, OrcaSlicer, Cura 
            ...  # load src in the slicer and save it back (its CLI)
 
        def slice_report(self, src, dst=None) -> dict:
-           ...  # slice plate 1: {"grams": {filament: g}, "layers": [(filaments, first layer, last layer)]}
+           ...  # slice plate 1: {"grams": {filament: g}, "layers": [(filaments, first layer, last layer)],
+               #   "warnings": [what the slicer warns of, e.g. a part that needs support; [] if it can't say]}
 
        def tower_keepout(self, settings=None):
            ...  # optional: (x0, y0, x1, y1) where your prime/wipe tower prints; multi-color plates leave it free

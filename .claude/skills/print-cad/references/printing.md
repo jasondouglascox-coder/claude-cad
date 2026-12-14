@@ -184,6 +184,9 @@ r = bambu.slice_report("out/plates/p1.3mf")            # {"grams": {1: 0.6, 2: 1
 ```
 
 - `slice_info.config` numbers filaments from 0 in `layer_filament_list`; `slice_report` converts to 1-based.
+- Assert `report["warnings"] == []` in every slicer test. Bambu's "It seems object X has floating regions" (the
+  same as the GUI's "needs support") goes only to its log at `--debug 2`, which `slice_report` reads. cadkit's own
+  checks missed one: a screw hole through a teardrop keel's ridge left the ridge past it starting in mid-air.
 - The CLI writes `result.json` into its working directory; `cadkit.bambu` runs it in a temp dir.
 - Bambu saves 32-bit floats, so compare sizes within a tolerance (`same_objects`), never by rounding: 60.15 comes
   back as 60.149…, which rounds to 60.1 instead of 60.2 and reports a false mismatch.

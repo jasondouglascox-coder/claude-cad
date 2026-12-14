@@ -70,6 +70,16 @@ def test_bambu_studio_reads_it_back_and_slices_one_color_change(tmp_path, two_co
     report = bambu.slice_report(_write(tmp_path, [("deck", two_color())], "deck"), tmp_path / "s.3mf")
     assert [r[0] for r in report["layers"]] == [(2,), (1,)]  # brown up to the seam, then gray: one change
     assert report["layers"][0][2] == round(2.4 / 0.2) - 1
+    assert report["warnings"] == []
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(bambu.find() is None, reason="Bambu Studio not installed")
+def test_bambu_warns_of_a_part_that_needs_support(tmp_path):
+    """A mushroom, a wide cap on a thin stem with supports off: the slice report carries Bambu's warning."""
+    mushroom = box(10, 10, 0, 4, 4, 10) + box(0, 0, 10, 24, 24, 2)
+    report = bambu.slice_report(_write(tmp_path, [("mushroom", mushroom)], "m"), tmp_path / "m_s.3mf")
+    assert any("mushroom" in w for w in report["warnings"]), report["warnings"]
 
 
 PLA4 = [("PLA", "#E8862A"), ("PLA", "#F5C518"), ("PLA", "#161616"), ("PLA", "#5A3A1E")]

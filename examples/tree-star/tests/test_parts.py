@@ -165,3 +165,18 @@ def test_top_hub_rises_from_its_point():
     slab = Pos(0, 0, 1) * Box(300, 300, 1, align=(Align.CENTER, Align.CENTER, Align.MIN))
     near_bed = (part & slab).bounding_box().size.X
     assert near_bed < 2 * (layout.rail_bore_r(P) + P.rail_wall) - 4
+
+
+def test_hub_screw_holes_miss_the_keel():
+    """A hole through the keel's ridge leaves the ridge past it starting in mid-air (Bambu: "floating regions").
+    Under a teardropped socket, the screw goes in round the side, clear of the keel's flats."""
+    for kind in ("top", "center"):
+        v, dirs = parts.print_sockets(P, kind)
+        psi = layout.teardrop_psi(P, layout.print_tilt(P, kind))
+        for a, (c, t, through) in zip(dirs, parts.holes(P, kind)):
+            a, t = Vector(*a), Vector(*t)
+            down = -((Vector(0, 0, 1) - a * a.Z).normalized())
+            assert abs(t.dot(a)) < 1e-9  # square to the socket
+            if psi:
+                half = math.asin(P.screw_d / 2 / (layout.bore_r(P) + P.wall))
+                assert math.acos(t.dot(down)) >= psi + half + math.radians(5)

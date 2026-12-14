@@ -110,7 +110,8 @@ def _hole(p: Params, center, direction, length: float, r: float) -> Part:
 def holes(p: Params, kind: str) -> list[tuple[tuple, tuple, bool]]:
     """(center on the socket axis, direction, through?) per socket. Tips, valleys and couplers: a tie hole through
     both walls. Hubs: a screw hole through the outer wall only (on the side away from the axis), since the
-    neighbors leave no room to drill across or to loop a tie."""
+    neighbors leave no room to drill across or to loop a tie; under a keel, turned round the side off it (a hole
+    through the keel's ridge leaves the ridge past it starting in mid-air)."""
     if kind == "coupler":
         L = layout.coupler_length(p)
         zs = [p.printer.snap(z - p.tie_d / 2) + p.tie_d / 2 for z in (p.socket_depth / 2, L - p.socket_depth / 2)]
@@ -118,11 +119,16 @@ def holes(p: Params, kind: str) -> list[tuple[tuple, tuple, bool]]:
     if kind in ("tip", "valley"):
         return [tie_hole(p, kind, i) + (True,) for i in range(2)]
     v, dirs = print_sockets(p, kind)
+    psi = layout.teardrop_psi(p, layout.print_tilt(p, kind))
+    turn = 0.0  # from straight down (as printed): round the side, clear of a keel's flats and ridge
+    if psi:
+        turn = psi + math.asin(p.screw_d / 2 / _r_out(p)) + math.radians(15)
     out = []
     for a in dirs:
         a = _v(a)
         c = _v(v) + a * (layout.socket_d(p, kind) + p.socket_depth / 2)
-        out.append((tuple(c), tuple(-_up(a)), False))
+        down, side = -_up(a), a.cross(_up(a)).normalized()
+        out.append((tuple(c), tuple(down * math.cos(turn) + side * math.sin(turn)), False))
     return out
 
 

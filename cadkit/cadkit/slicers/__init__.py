@@ -76,7 +76,8 @@ class Slicer:
         raise Unavailable(f"{self.name}: can't load and save files (not installed, or not implemented)")
 
     def slice_report(self, src: Path, dst: Path | None = None) -> dict:
-        """Slice plate 1: {"grams": {filament: g}, "layers": [(filaments, first layer, last layer)]}, filaments from 1."""
+        """Slice plate 1: {"grams": {filament: g}, "layers": [(filaments, first layer, last layer)], "warnings":
+        [the slicer's warnings, e.g. a part it thinks needs support]}, filaments from 1."""
         raise Unavailable(f"{self.name}: can't slice (not installed, or not implemented)")
 
 
