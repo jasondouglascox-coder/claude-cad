@@ -23,53 +23,53 @@ class Params:
     spindle_d: float = 6.0  # carrier post where the horn gear notches push it
     boat_l: float = 14.0  # carrier foot, nub to nub along the track, long enough to go straight through the X
     nub_d: float = 3.0  # foot nubs that ride in the groove
-    bobbin_d: float = 16.0  # strand spool on each carrier
     rim_over: float = 2.5  # horn gear rim beyond cross_r, so its notch walls still push a carrier at P
     notch_clear: float = 0.3  # radial gap round the spindle in a notch
     push_slack: float = 1.0  # most a carrier may fall behind its notch wall, at the handover at P
     # the stack, z = 0 on the track plate's top face
-    plate_t: float = 6.0  # track plate
+    plate_t: float = 4.2  # track plate: the groove and a floor under it
     groove_depth: float = 3.0
+    track_margin: float = 2.0  # skinny plate: this far past a foot's edge all round
     groove_clear: float = 0.4  # groove width over the nub
     nub_h: float = 2.4
     boat_t: float = 1.6  # carrier foot plate, sliding on the track plate
     boat_w: float = 7.0
-    disc_t: float = 4.0  # horn gear disc
-    disc_gap: float = 0.6  # foot to disc A, disc A to disc B
+    disc_t: float = 3.0  # horn gear disc
+    disc_gap: float = 0.6  # foot to disc A: how far a carrier can lift on A's loop
     hub_d: float = 14.0  # under each disc, down to the plate: sets its height
     shaft_d: float = 8.0  # D-shaft, gear + shaft printed as one
     shaft_flat: float = 1.0  # depth of the D's flat
     fit: float = 0.3  # diametral clearance, turning fits
     press: float = 0.0  # diametral clearance, press fits (post peg in foot)
     peg_d: float = 3.0  # carrier post into its foot
-    collar_d: float = 10.0  # on the post above disc B; the bobbin sits on it
-    collar_t: float = 1.0
-    post_d: float = 5.0  # bobbin spindle
-    bobbin_h: float = 12.0
-    bobbin_core: float = 8.0
-    flange_t: float = 1.2
-    bobbin_drag: float = 0.15  # diametral clearance on the post: a little friction so strands pay out under tension
-    eye_d: float = 2.5  # strand eyelet through the post top
-    eye_over: float = 5.0  # post above the bobbin to the eyelet's centre
+    keeper_d: float = 10.0  # flange on the post between the discs: disc B holds it down on B's loop
+    keeper_t: float = 0.8  # its flat top, over a 45-degree cone up from the spindle
+    keeper_clear: float = 0.4  # disc A to keeper, keeper to disc B
+    eye_d: float = 3.0  # strand eyelet through the post top, a diamond (prints without support)
+    eye_over: float = 5.0  # disc B's top to the eyelet's centre
     module: float = 1.5  # spur gears under the plate, A and B 1:1
-    crank_teeth: int = 46  # crank gear, meshing A from the left
-    spur_t: float = 6.0
+    spur_t: float = 4.0
     under: float = 1.5  # spur gear to the plate's underside
-    floor_t: float = 3.0  # tray
-    wall: float = 3.0
-    pivot_d: float = 6.0  # pin up from the tray floor into each gear's bottom
+    web: float = 3.0  # spokes and rims left round lightening windows
+    spokes: int = 3
+    floor_t: float = 3.0  # bridge under the gears, a cross standing on the table
+    bar_w: float = 8.0
+    leg_d: float = 6.0  # bridge legs up to the plate, a peg on each into the plate
+    leg_clear: float = 1.5  # leg to a gear's tips
+    peg_in: float = 3.0  # leg peg diameter
+    pivot_d: float = 6.0  # pin up from the bridge into each gear's bottom
     pivot_h: float = 4.0
-    boss_d: float = 12.0  # each gear turns on a low boss, not the whole floor
+    boss_d: float = 12.0  # each gear turns on a low boss
     boss_h: float = 0.6
-    crank_t: float = 4.0  # crank arm, lying on the plate
-    crank_r: float = 22.0
-    knob_d: float = 10.0
-    knob_h: float = 22.0
+    knob_d: float = 16.0  # on A's shaft, standing above the carriers: turn it by hand
+    knob_over: float = 6.0  # knob top above the post tops
+    filament: int = 3  # AMS slot: black PLA, everything
+    filaments: tuple = (("PLA", "#F07A1A"), ("PLA", "#F5C400"), ("PLA", "#000000"), ("PLA", "#6F4A2A"))
     printer: Printer = Printer()
 
     def __post_init__(self):
-        for name in ("plate_t", "groove_depth", "nub_h", "boat_t", "disc_t", "disc_gap", "collar_t", "spur_t",
-                     "under", "floor_t", "flange_t", "boss_h", "crank_t"):
+        for name in ("plate_t", "groove_depth", "nub_h", "boat_t", "disc_t", "disc_gap", "keeper_t", "keeper_clear",
+                     "spur_t", "under", "floor_t", "boss_h"):
             object.__setattr__(self, name, self.printer.snap(getattr(self, name)))
 
     @property
@@ -81,19 +81,14 @@ class Params:
         return self.boat_l + self.nub_d + 3.0
 
     @property
+    def keeper_cone(self) -> float:
+        return self.printer.snap((self.keeper_d - self.spindle_d) / 2)
+
+    @property
     def disc_z(self) -> dict:
-        """Bottom of each horn disc above the plate."""
+        """Bottom of each horn disc above the plate; the keeper flange rides in the gap between them."""
         a = self.boat_t + self.disc_gap
-        return {"A": a, "B": a + self.disc_t + self.disc_gap}
-
-    @property
-    def spindle_top(self) -> float:
-        return self.disc_z["B"] + self.disc_t + self.disc_gap
-
-    @property
-    def crank_gap(self) -> float:
-        """Crank gear centre to A's centre."""
-        return self.module * (self.gear_teeth + self.crank_teeth) / 2
+        return {"A": a, "B": a + self.disc_t + 2 * self.keeper_clear + self.keeper_cone + self.keeper_t}
 
     @property
     def cross_r(self) -> float:

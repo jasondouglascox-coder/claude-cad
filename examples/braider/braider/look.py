@@ -31,8 +31,8 @@ def render_all(out: Path, p: Params = P, tau: float = 0.1) -> list[Path]:
         path = out / f"{name}.png"
         render(items, path, view=view, px=1100, crop=True)
         paths.append(path)
-    inside = [(s, assembly.color(n)) for n, s in assembly.placed_parts(p, tau) if n not in ("track_plate", "tray")]
-    path = out / "works.png"  # plate and tray hidden: the gear train under the horn gears
+    inside = [(s, assembly.color(n)) for n, s in assembly.placed_parts(p, tau) if n not in ("track_plate", "bridge")]
+    path = out / "works.png"  # plate and bridge hidden: the gear train under the horn gears
     render(inside + strands(p, tau), path, view=(0.55, -1.0, 0.45), px=1100, crop=True)
     paths.append(path)
     return paths

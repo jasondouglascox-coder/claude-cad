@@ -4,7 +4,7 @@ from build123d import Pos
 
 from braider import assembly
 from braider.params import P
-from cadkit.checks import off_layer_z, open_edges, printable_problems
+from cadkit.checks import off_layer_z, open_edges, overhangs, printable_problems
 
 NAMES = sorted(assembly.prototypes(P))
 
@@ -26,3 +26,14 @@ def test_prints(protos, name):
 @pytest.mark.parametrize("name", NAMES)
 def test_on_layers(protos, name):
     assert off_layer_z(protos[name], P.printer) == []
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_no_overhangs(protos, name):
+    """Nothing leans out past 45 degrees or hangs flat over air: the post's keeper flares out on a cone, its eyelet
+    is a diamond, the gears' pivot holes are coned. A bridge under 1 mm across is fine."""
+    assert [o for o in overhangs(protos[name]) if o[1] > 1.0] == []  # mm2
+
+
+def test_lean_parts_list(protos):
+    assert set(protos) == {"track_plate", "bridge", "knob", "gear_a", "gear_b", "horn_a", "horn_b", "foot", "post"}

@@ -78,9 +78,10 @@
   one axis sharing a top hub and a center hub, 26 gray PETG connectors (teardrop sockets; cable-tie cross holes,
   screws at the hubs) and 6 slip couplers that close the loops, a 1-3/8" fence top rail spindle through the hubs
   into a post strapped up the trunk; cut list from `layout`.
-- `examples/braider/`: a hand-crank 3-strand braider (package `braider`), a tiny maypole machine: two
+- `examples/braider/`: a hand-turned 3-strand braider (package `braider`), a tiny maypole machine: two
   counter-rotating horn gears whose notches are the carriers' swept paths, three carriers on a figure-8 groove that
-  crosses itself in a 60-degree X at the handover, spur gears and a crank underneath; the kinematics prove it plaits.
+  crosses itself in a 60-degree X at the handover, held down by disc A and a keeper flange under disc B; spoked spur
+  gears on a bridge underneath, a knob on A. Lean proof of concept, 48 g, one plate; the kinematics prove it plaits.
 
 ## Commands
 
@@ -110,7 +111,7 @@ cd examples/sheep-antlers && uv run pytest -n 6                    # ~15 s, the 
 cd examples/rock-tumbler && uv run pytest -n 6                     # ~15 s, the plate through Bambu
 cd examples/earring-tree && uv run pytest -n 6                     # ~60 s, tab and lid plates through Bambu
 cd examples/tree-star && uv run pytest -n 6 -m "not slow"        # ~1 min; slow: every plate through Bambu
-cd examples/braider && uv run pytest -n 6                          # ~30 s, kinematics, parts, clashes through the cycle
+cd examples/braider && uv run pytest -n 6                          # ~90 s, kinematics, parts, clashes, the plate through Bambu
 ```
 
 ## Rules

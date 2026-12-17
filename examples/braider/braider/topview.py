@@ -18,7 +18,7 @@ GEAR = {layout.A: (150, 160, 170, 255), layout.B: (120, 135, 150, 255)}
 
 def frames(p: Params = P, n: int = 160, px: int = 520):
     rim, clear = p.rim, p.notch_clear
-    s = px / (p.gap + 2 * (p.lobe_r + p.bobbin_d))  # pixels per mm
+    s = px / (p.gap + 2 * (p.lobe_r + p.keeper_d))  # pixels per mm
     o = np.array([px / 2, px * 0.42])
 
     def to_px(xy):
@@ -49,7 +49,7 @@ def frames(p: Params = P, n: int = 160, px: int = 520):
         xy = layout.positions(p, tau)
         for k, q in enumerate(xy):
             x, y = to_px(q)
-            rb = p.bobbin_d / 2 * s
+            rb = p.keeper_d / 2 * s
             d.ellipse([x - rb, y - rb, x + rb, y + rb], outline=STRAND[k % 3], width=max(2, int(1.2 * s)))
             r = p.spindle_d / 2 * s
             d.ellipse([x - r, y - r, x + r, y + r], fill=STRAND[k % 3])

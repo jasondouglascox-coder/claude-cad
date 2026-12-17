@@ -43,9 +43,9 @@ def test_carriers_sit_in_three_notches_120_degrees_apart():
             assert (degrees(ang) / step) == pytest.approx(round(degrees(ang) / step), abs=1e-6)
 
 
-def test_carriers_never_bump_bobbins():
+def test_carriers_never_bump_each_other():
     taus = np.linspace(0, 2, 2001)
-    assert layout.min_spacing(P, taus) > P.bobbin_d + 2
+    assert layout.min_spacing(P, taus) > max(P.boat_len, P.keeper_d) + 2
 
 
 def test_strands_plait_not_twist():

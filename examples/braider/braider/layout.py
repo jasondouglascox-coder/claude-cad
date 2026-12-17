@@ -216,3 +216,13 @@ def groove_paths(p: Params, pieces: int = 4, samples: int = 600) -> list[np.ndar
             pts = [nubs(p, u)[which] for u in us]
             out += _runs(pts, [True] * len(pts))
     return out
+
+
+def centre_paths(p: Params, pieces: int = 4, samples: int = 600) -> list[np.ndarray]:
+    """Where the carriers' centres run, world frame, in open overlapping pieces (the figure-8 crosses itself)."""
+    out = []
+    for i in range(pieces):
+        us = np.linspace(2 * i / pieces, 2 * (i + 1) / pieces + 0.02, samples)
+        pts = [np.array(carrier_xy(p, u)) for u in us]
+        out += _runs(pts, [True] * len(pts))
+    return out

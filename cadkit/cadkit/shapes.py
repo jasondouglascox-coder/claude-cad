@@ -1,8 +1,8 @@
 """2D profile helpers. Flat-printed parts are profiles extruded to a thickness, so most geometry starts here."""
 import math
 
-from build123d import (Align, Circle, Cone, Cylinder, Helix, Kind, Part, Plane, Polygon, Pos, Rectangle, Sketch, extrude,
-                       offset, sweep)
+from build123d import (Align, Circle, Cone, Cylinder, Helix, Kind, Part, Plane, Polygon, Pos, Rectangle, Rot, Sketch,
+                       extrude, offset, sweep)
 
 
 def poly(*pts: tuple) -> Sketch:
@@ -103,3 +103,15 @@ def spur_gear(module: float, teeth: int, thickness: float, bore: float = 0.0, **
     if bore:
         prof = prof - Circle(bore / 2)
     return Part(extrude(prof, thickness).solids())
+
+
+def spoked_windows(r_in: float, r_out: float, spokes: int, web: float, start_deg: float = 0.0) -> Sketch:
+    """Lightening holes for a wheel: the ring r_in..r_out less `spokes` straight spokes web wide, the first along
+    start_deg. Cut it from a disc to leave a hub, spokes and a rim."""
+    if not 0 < r_in < r_out or spokes < 1 or web <= 0:
+        raise ValueError(f"spoked_windows needs 0 < r_in < r_out, spokes >= 1, web > 0; got {r_in}, {r_out}, "
+                         f"{spokes}, {web}")
+    ring = Sketch() + Circle(r_out) - Circle(r_in)
+    for k in range(spokes):
+        ring -= Rot(0, 0, start_deg + 360 * k / spokes) * rect(0, r_out + 1, -web / 2, web / 2)
+    return ring
