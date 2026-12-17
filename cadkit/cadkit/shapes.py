@@ -1,7 +1,8 @@
 """2D profile helpers. Flat-printed parts are profiles extruded to a thickness, so most geometry starts here."""
 import math
 
-from build123d import Align, Cone, Cylinder, Helix, Kind, Part, Plane, Polygon, Pos, Rectangle, Sketch, offset, sweep
+from build123d import (Align, Circle, Cone, Cylinder, Helix, Kind, Part, Plane, Polygon, Pos, Rectangle, Sketch, extrude,
+                       offset, sweep)
 
 
 def poly(*pts: tuple) -> Sketch:
@@ -68,3 +69,37 @@ def thread_gap(depth: float, pitch: float, crest: float, clearance: float, flank
     swept helices come back empty at random, even for ridges fully in phase."""
     run = 1 / math.tan(math.radians(flank))
     return (pitch - 2 * crest - 2 * run * (depth - clearance)) / 2
+
+
+def gear_profile(module: float, teeth: int, pressure_deg: float = 20.0, backlash: float = 0.15,
+                 steps: int = 8) -> Sketch:
+    """Involute spur gear outline, centred on the origin, tooth 0 pointing along +x. Each tooth is thinned by
+    backlash (mm at the pitch circle) so two printed gears at the textbook centre distance m(z1+z2)/2 don't bind."""
+    r = module * teeth / 2
+    rb = r * math.cos(math.radians(pressure_deg))
+    ra, rf = r + module, r - 1.25 * module
+
+    def inv(rho):
+        a = math.acos(min(1.0, rb / rho))
+        return math.tan(a) - a
+
+    half = (math.pi * module / 2 - backlash) / (2 * r) + inv(r)  # flank angle off the tooth centre is half - inv(rho)
+    lo = max(rb, rf)
+    flank = [lo + (ra - lo) * i / steps for i in range(steps + 1)]
+    pts = []
+    for i in range(teeth):
+        c = 2 * math.pi * i / teeth
+        side = [(rho, c - (half - inv(rho))) for rho in flank]
+        if rf < rb:
+            side = [(rf, side[0][1])] + side
+        other = [(rho, 2 * c - a) for rho, a in reversed(side)]
+        pts += [(rho * math.cos(a), rho * math.sin(a)) for rho, a in side + other]
+    return poly(*pts)
+
+
+def spur_gear(module: float, teeth: int, thickness: float, bore: float = 0.0, **kw) -> Part:
+    """Spur gear flat on Z = 0, gear_profile extruded; bore is a round hole through the middle."""
+    prof = gear_profile(module, teeth, **kw)
+    if bore:
+        prof = prof - Circle(bore / 2)
+    return Part(extrude(prof, thickness).solids())
